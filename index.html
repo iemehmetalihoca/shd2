@@ -1,0 +1,1461 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production • Warehouse • Logistic</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --card-2:#f8fafc;
+      --line:#dbe3ef;
+      --line-2:#c7d2e2;
+      --text:#172033;
+      --muted:#60708a;
+      --primary:#2f6fed;
+      --primary-2:#eaf1ff;
+      --good:#157347;
+      --good-bg:#e8f7ee;
+      --warn:#b26b00;
+      --warn-bg:#fff4db;
+      --danger:#b42318;
+      --danger-bg:#fdecec;
+      --shadow:0 12px 30px rgba(29, 52, 91, .08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#f8fbff 0%,#f5f7fb 100%);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    button,input,select,textarea{font:inherit}
+    .app{max-width:1660px;margin:0 auto;padding:18px}
+    .shell{display:flex;flex-direction:column;gap:16px}
+    .hero{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 20px;box-shadow:var(--shadow)}
+    .hero-top{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+    h1,h2,h3,h4{margin:0}
+    .sub{color:var(--muted);margin-top:6px}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .tab-btn,.subtab-btn,.btn{border:1px solid var(--line-2);background:#fff;color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;transition:.18s ease;box-shadow:0 1px 0 rgba(23,32,51,.04)}
+    .tab-btn:hover,.subtab-btn:hover,.btn:hover{transform:translateY(-1px)}
+    .tab-btn.active,.subtab-btn.active,.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .btn.ghost{background:#fff}
+    .btn.soft{background:var(--primary-2);color:var(--primary);border-color:#c9d9ff}
+    .btn.warn{background:var(--warn-bg);color:var(--warn);border-color:#f3d79b}
+    .btn.danger{background:var(--danger-bg);color:var(--danger);border-color:#efb3b0}
+    .btn.good{background:var(--good-bg);color:var(--good);border-color:#b9e0c7}
+    .quick-jump-wrap{display:flex;flex-wrap:wrap;gap:10px}
+    .quick-jump-btn{min-width:180px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+    .quick-jump-btn small{font-size:11px;opacity:.86}
+    .kv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .kv-box{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+    .kv-box .k{color:var(--muted);font-size:12px}
+    .kv-box .v{margin-top:5px;font-weight:800;font-size:18px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .layout{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+    .layout-wide{display:grid;grid-template-columns:1fr;gap:16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+    .card.flat{box-shadow:none}
+    .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+    .muted{color:var(--muted)}
+    .helper{color:var(--muted);font-size:12px}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .grid{display:grid;gap:12px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .field{display:flex;flex-direction:column;gap:6px}
+    label{font-weight:600}
+    input,select,textarea{background:#fff;border:1px solid var(--line-2);border-radius:12px;padding:11px 12px;color:var(--text);width:100%}
+    textarea{min-height:84px;resize:vertical}
+    .field-row{display:flex;gap:10px;flex-wrap:wrap}
+    .check-wrap{display:flex;gap:10px;flex-wrap:wrap}
+    .check-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card-2)}
+    .check-item input{width:auto;margin:0}
+    .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .kpi{padding:14px;border:1px solid var(--line);background:linear-gradient(180deg,#fff 0%,#f9fbfe 100%);border-radius:16px}
+    .kpi .v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+    .kpi .s{margin-top:6px;color:var(--muted);font-size:12px}
+    .status-row{display:flex;gap:8px;flex-wrap:wrap}
+    .badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#eef3ff;border:1px solid #cfdbff;color:#2c5fd5;font-size:12px;font-weight:700}
+    .badge.good{background:var(--good-bg);border-color:#b9e0c7;color:var(--good)}
+    .badge.warn{background:var(--warn-bg);border-color:#f0d59b;color:var(--warn)}
+    .badge.danger{background:var(--danger-bg);border-color:#efb3b0;color:var(--danger)}
+    .table-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:16px}
+    table{width:100%;border-collapse:collapse;background:#fff;min-width:920px}
+    th,td{padding:11px 12px;border-bottom:1px solid #ecf1f7;vertical-align:top}
+    th{position:sticky;top:0;background:#f6f9fc;text-align:left;font-size:12px;color:#4f627f;z-index:1}
+    td.right,th.right{text-align:right}
+    td.center,th.center{text-align:center}
+    tr:hover td{background:#fcfdff}
+    .pill{padding:2px 8px;border-radius:999px;background:#f0f4fb;color:#3c506f;font-size:12px}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .note{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card-2)}
+    .note.warn{background:var(--warn-bg);border-color:#f2d49b}
+    .note.danger{background:var(--danger-bg);border-color:#efb3b0}
+    .note.good{background:var(--good-bg);border-color:#b9e0c7}
+    .stack{display:flex;flex-direction:column;gap:12px}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .vehicle-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff}
+    .vehicle-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+    .subtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    [hidden]{display:none !important}
+    .warehouse-lower{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:16px;align-items:start}
+    .kroki-card{padding:18px}
+    .kroki-stage{display:flex;flex-direction:column;gap:12px}
+    .kroki-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+    .svg-wrap{overflow:auto;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,#fbfdff 0%,#f4f8ff 100%);padding:14px;min-height:72vh;max-height:80vh}
+    .svg-inner{min-width:100%;display:flex;justify-content:center;align-items:flex-start}
+    .svg-wrap svg{width:100%;min-width:1180px;height:auto;display:block}
+    .depot-label{font-size:34px;fill:#1e293b;font-weight:800;letter-spacing:.02em}
+    .slot-id-label{font-size:12px;fill:#5b6c86;font-weight:600}
+    .slot-batch-label{font-size:15px;fill:#0f172a;font-weight:800}
+    .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+    .legend-item{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12px}
+    .legend-swatch{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.08)}
+    .log-scroll{max-height:430px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+    .log-item{padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+    .danger-text{color:var(--danger);font-weight:700}
+    .depot-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff}
+    .depot-progress{height:10px;border-radius:999px;background:#ecf1f8;overflow:hidden;margin-top:10px}
+    .depot-progress > span{display:block;height:100%;background:linear-gradient(90deg,#86aefb,#2f6fed)}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .empty{padding:18px;border:1px dashed var(--line-2);border-radius:16px;text-align:center;color:var(--muted);background:#fafcff}
+    .footer-space{height:10px}
+    @media (max-width: 1260px){.layout,.split,.kpis,.warehouse-lower{grid-template-columns:1fr}.grid-4,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.svg-wrap{min-height:58vh;max-height:68vh}}
+    @media (max-width: 860px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.hero-top{flex-direction:column;align-items:stretch}.tabs{width:100%}.svg-wrap svg{min-width:980px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="shell">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>Production • Warehouse • Logistic</h1>
+          <div class="sub">Üretim planı, depo doluluk öngörüsü ve araç sevkiyatı aynı veri modelinde birlikte çalışır. Production’da yaptığın plan Warehouse’u besler, Logistic’te sevk edilen araç Warehouse stokunu düşürür.</div>
+        </div>
+        <div class="toolbar">
+          <button class="btn soft" id="exportBtn">Yedek indir</button>
+          <label class="btn ghost" for="importInput">Yedek yükle</label>
+          <input id="importInput" type="file" accept="application/json" hidden>
+          <button class="btn ghost" id="demoBtn">Demo veri yükle</button>
+          <button class="btn danger" id="resetBtn">Tümünü sıfırla</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="production">Production</button>
+        <button class="tab-btn" data-tab="warehouse">Warehouse</button>
+        <button class="tab-btn" data-tab="logistic">Logistic</button>
+      </div>
+    </div>
+
+    <section class="tab-panel" data-panel="production">
+      <div class="card">
+        <div class="subtabs">
+          <button class="subtab-btn active" data-subtab="production" data-subpanel="plan">Plan girişi</button>
+          <button class="subtab-btn" data-subtab="production" data-subpanel="machines">Makine detayları</button>
+          <button class="subtab-btn" data-subtab="production" data-subpanel="matrix">Ürün-makine matrisi</button>
+        </div>
+
+        <div data-subcontent="production" data-name="plan">
+          <div class="layout">
+            <div class="stack">
+              <div class="card flat">
+                <div class="card-head"><div><h3>Yeni üretim planı</h3><div class="helper">Excel yok. Parti, ürün, makine, başlangıç-bitiş zamanı ve paleti doğrudan buradan gir.</div></div><span class="badge" id="productionFormMode">Yeni kayıt</span></div>
+                <div class="grid grid-3">
+                  <div class="field"><label>Parti no</label><input id="planBatchNo" placeholder="Örn: 6533"></div>
+                  <div class="field"><label>Ürün</label><select id="planProduct"></select></div>
+                  <div class="field"><label>Varsayılan hedef depo</label><select id="planTargetDepot"></select></div>
+                  <div class="field"><label>Başlangıç</label><input id="planStartAt" type="datetime-local"></div>
+                  <div class="field"><label>Bitiş</label><input id="planEndAt" type="datetime-local"></div>
+                  <div class="field"><label>Planlanan toplam palet</label><input id="planPalletQty" type="number" min="0" step="1" placeholder="Elle girebilirsin"></div>
+                </div>
+                <div class="field" style="margin-top:12px;">
+                  <label>Makine seçimi</label>
+                  <div id="machineCheckboxes" class="check-wrap"></div>
+                  <div class="helper" id="machineHint">Ürüne göre yalnız uygun makineler açılır.</div>
+                </div>
+                <div class="split" style="margin-top:12px;">
+                  <div class="note">
+                    <strong>Hız özeti</strong>
+                    <div id="rateSummary" class="helper" style="margin-top:6px;">Ürün seçilince makine hızları burada görünür.</div>
+                    <div style="margin-top:8px;"><span class="badge good" id="suggestedPalletBadge">Öneri: 0 palet</span></div>
+                  </div>
+                  <div class="field">
+                    <label>Not</label>
+                    <textarea id="planNote" placeholder="Örn: Gece vardiyası, öncelikli parti, müşteri baskısı..."></textarea>
+                  </div>
+                </div>
+                <div class="actions" style="margin-top:14px;">
+                  <button class="btn soft" id="fillSuggestedBtn">Önerilen paleti yaz</button>
+                  <button class="btn primary" id="savePlanBtn">Planı kaydet</button>
+                  <button class="btn ghost" id="cancelEditPlanBtn" hidden>Düzenlemeyi iptal et</button>
+                </div>
+              </div>
+
+              <div class="card flat">
+                <div class="card-head"><div><h3>Üretim uyarıları</h3><div class="helper">Aynı makinede çakışma, M4 ile 500g eşzamanlı risk, hatalı ürün-makine seçimi burada görünür.</div></div></div>
+                <div id="productionWarnings" class="stack"></div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="card flat">
+                <div class="card-head"><div><h3>Production KPI</h3><div class="helper">Plan sayısı, toplam planlanan palet ve makine kullanımı.</div></div></div>
+                <div id="productionKpis" class="kpis"></div>
+              </div>
+              <div class="card flat">
+                <div class="card-head"><div><h3>Makine yük özeti</h3><div class="helper">Girilen planlara göre saat bazında kullanım.</div></div></div>
+                <div id="machineLoadCards" class="grid grid-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card flat" style="margin-top:16px;">
+            <div class="card-head"><div><h3>Üretim plan listesi</h3><div class="helper">Kaydettiğin her satır Warehouse tarafına zaman içine yayılan üretim olarak akar.</div></div></div>
+            <div id="productionPlansTable"></div>
+          </div>
+        </div>
+
+        <div data-subcontent="production" data-name="machines" hidden>
+          <div id="machineDetailsCards" class="grid grid-4"></div>
+          <div class="card flat" style="margin-top:16px;">
+            <div class="card-head"><div><h3>Ürün bazlı makine bilgisi</h3><div class="helper">Eski projedeki ürün–makine uygunluğu ve hızları.</div></div></div>
+            <div id="productMachineList"></div>
+          </div>
+        </div>
+
+        <div data-subcontent="production" data-name="matrix" hidden>
+          <div class="card flat">
+            <div class="card-head"><div><h3>Ürün-makine matrisi</h3><div class="helper">Hangi ürün hangi makinede çalışır, hızları nedir.</div></div></div>
+            <div id="matrixTable"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-panel="warehouse" hidden>
+      <div class="layout-wide">
+        <div class="card">
+          <div class="card-head"><div><h3>Snapshot ve tahmin</h3><div class="helper">Seçtiğin tarih-saat için depo durumu hesaplanır. Production ve Logistic kayıtları buna göre etkiler.</div></div><div class="toolbar"><button class="btn soft" id="jumpNowBtn">Şimdi</button><button class="btn ghost" id="jumpFirstProductionBtn">İlk üretime git</button></div></div>
+          <div class="grid grid-4">
+            <div class="field"><label>Snapshot tarih-saat</label><input id="snapshotAt" type="datetime-local"></div>
+            <div class="field"><label>Batch filtre</label><input id="warehouseBatchFilter" placeholder="Parti no ara"></div>
+            <div class="field"><label>Ürün kuralı</label><select id="productRuleProduct"></select></div>
+            <div class="field"><label>Ürün varsayılan hedef depo</label><div class="field-row"><select id="productRuleDepot"></select><button class="btn soft" id="saveProductRuleBtn">Kaydet</button></div></div>
+          </div>
+          <div class="grid grid-4" style="margin-top:12px;">
+            <div class="field"><label>Batch kuralı parti no</label><input id="batchRuleBatchNo" placeholder="Örn: 6533"></div>
+            <div class="field"><label>Batch hedef depo</label><div class="field-row"><select id="batchRuleDepot"></select><button class="btn soft" id="saveBatchRuleBtn">Kaydet</button></div></div>
+            <div class="field"><label>DEPO1 kapasite</label><input id="capDEPO1" type="number" min="0" step="1"></div>
+            <div class="field"><label>DEPO2 kapasite</label><input id="capDEPO2" type="number" min="0" step="1"></div>
+          </div>
+          <div class="grid grid-4" style="margin-top:12px;">
+            <div class="field"><label>DEPO3 kapasite</label><input id="capDEPO3" type="number" min="0" step="1"></div>
+            <div class="field"><label>PALET_BEKLEME kapasite</label><input id="capPALET_BEKLEME" type="number" min="0" step="1"></div>
+            <div class="field" style="justify-content:flex-end;"><label>&nbsp;</label><button class="btn primary" id="saveCapBtn">Kapasiteleri kaydet</button></div>
+            <div class="field"><label>Kurallar özeti</label><div id="ruleSummaryBadges" class="status-row"></div></div>
+          </div>
+          <div class="grid grid-4" style="margin-top:12px;">
+            <div class="field"><label>Depocu mesai başlangıç</label><input id="workerShiftStart" type="time"></div>
+            <div class="field"><label>Depocu mesai bitiş</label><input id="workerShiftEnd" type="time"></div>
+            <div class="field"><label>Emniyet tamponu (dk)</label><input id="safetyBufferMin" type="number" min="0" step="5"></div>
+            <div class="field"><label>Hedef boş yer (palet)</label><div class="field-row"><input id="reservePallets" type="number" min="0" step="1"><button class="btn soft" id="savePlanningConfigBtn">Plan ayarını kaydet</button></div></div>
+          </div>
+        </div>
+
+        <div class="kpis" id="warehouseKpis"></div>
+
+        <div class="grid grid-4" id="depotCards"></div>
+
+        <div class="card">
+          <div class="card-head"><div><h3>Hızlı dolma erişimi</h3><div class="helper">Kırmızı buton = o saatte depo hâlâ dolu. Yeşil buton = transferlerden sonra aynı saatte dolma görünmüyor. Butona basınca snapshot o ana gider.</div></div></div>
+          <div id="quickFillButtons" class="quick-jump-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h3>Seçili kritik an analizi</h3><div class="helper">Seçili dolma saatinde depoda hangi partiden kaç palet olduğunu, hedef depoyu ve geçemeyen miktarı burada gör.</div></div></div>
+          <div id="fillMomentSummary"></div>
+          <div id="fillMomentTable" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h3>Aktarma plan önerisi</h3><div class="helper">Depoların tahmini dolma zamanını depocu mesaisiyle birlikte yorumlar; en geç aksiyon saatini ve önerilen aktarmayı verir.</div></div></div>
+          <div id="transferPlanningTable"></div>
+        </div>
+
+        <div class="card kroki-card">
+          <div class="card-head">
+            <div><h3>Kroki görünümü</h3><div class="helper">Kroki alanı tam genişliğe alındı. Tüm fiziksel depolar daha büyük görünür; bekleyen/taşan paletler krokiye çizilmez.</div></div>
+            <div class="kroki-toolbar">
+              <span class="badge" id="krokiMetaBadge">Hazırlanıyor</span>
+              <div class="actions">
+                <button class="btn ghost" id="krokiZoomOutBtn">−</button>
+                <button class="btn soft" id="krokiResetBtn">100%</button>
+                <button class="btn ghost" id="krokiZoomInBtn">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="kroki-stage">
+            <div class="svg-wrap"><div class="svg-inner"><div id="krokiSvg"></div></div></div>
+            <div class="legend" id="krokiLegend"></div>
+          </div>
+        </div>
+
+        <div class="warehouse-lower">
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><div><h3>Manuel depo transferi</h3><div class="helper">Seçtiğin saatte bir partinin paletini bir depodan başka depoya geçir. Sığmazsa uyarı verir, sığan kadar taşır.</div></div></div>
+              <div class="grid grid-4">
+                <div class="field"><label>Tarih-saat</label><input id="transferAt" type="datetime-local"></div>
+                <div class="field"><label>Parti no</label><input id="transferBatchNo" placeholder="Örn: 6533"></div>
+                <div class="field"><label>Adet</label><input id="transferQty" type="number" min="1" step="1" value="1"></div>
+                <div class="field"><label>Kaynak depo</label><select id="transferFrom"></select></div>
+                <div class="field"><label>Hedef depo</label><select id="transferTo"></select></div>
+                <div class="field" style="grid-column:span 2;"><label>Not</label><input id="transferNote" placeholder="Örn: DEPO3 boşaltma"></div>
+                <div class="field" style="justify-content:flex-end;"><label>&nbsp;</label><button class="btn primary" id="saveTransferBtn">Transfer ekle</button></div>
+              </div>
+              <div id="transferTable" style="margin-top:14px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div><h3>Parti bazlı depo özeti</h3><div class="helper">Seçili anda her partinin hangi depoda kaç paleti var.</div></div></div>
+              <div id="batchSummaryTable"></div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><div><h3>Uyarılar</h3><div class="helper">Doluluk, sığmama, eksik sevkiyat ve çatışmalar.</div></div></div>
+              <div class="log-scroll" id="warningLog"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Olay kaydı</h3><div class="helper">Transfer, sevkiyat ve kritik depo olayları.</div></div></div>
+              <div class="log-scroll" id="eventLog"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-panel="logistic" hidden>
+      <div class="layout">
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><div><h3>Araç planı oluştur</h3><div class="helper">Araç araç hangi partiden kaç palet gidecek gir. Araç sevk olduğunda Warehouse stokundan otomatik düşer.</div></div><span class="badge" id="vehicleDraftBadge">Taslak 0 satır</span></div>
+            <div class="grid grid-3">
+              <div class="field"><label>Araç / plaka</label><input id="vehiclePlate" placeholder="Örn: 31 ABC 123"></div>
+              <div class="field"><label>Planlanan çıkış</label><input id="vehiclePlannedAt" type="datetime-local"></div>
+              <div class="field"><label>Not</label><input id="vehicleNote" placeholder="Müşteri / rota / açıklama"></div>
+            </div>
+            <div class="note" style="margin-top:12px;">
+              <strong>Sevkiyat satırı ekle</strong>
+              <div class="grid grid-4" style="margin-top:10px;">
+                <div class="field"><label>Parti no</label><input id="vehicleLineBatchNo" placeholder="Örn: 6533"></div>
+                <div class="field"><label>Adet</label><input id="vehicleLineQty" type="number" min="1" step="1" value="1"></div>
+                <div class="field"><label>Kaynak depo</label><select id="vehicleLineSource"></select></div>
+                <div class="field" style="justify-content:flex-end;"><label>&nbsp;</label><button class="btn soft" id="addVehicleLineBtn">Satır ekle</button></div>
+              </div>
+            </div>
+            <div id="vehicleDraftTable" style="margin-top:14px;"></div>
+            <div class="actions" style="margin-top:14px;"><button class="btn primary" id="saveVehicleBtn">Aracı kaydet</button><button class="btn ghost" id="clearVehicleDraftBtn">Taslağı temizle</button></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Logistic KPI</h3><div class="helper">Planlı araç, sevk edilmiş araç ve toplam palet.</div></div></div>
+            <div id="logisticKpis" class="kpis"></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><div><h3>Araç listesi</h3><div class="helper">Sevk oldu dediğinde Warehouse stoktan düşer.</div></div></div>
+            <div id="vehicleList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="footer-space"></div>
+  </div>
+</div>
+
+<script>
+const PRODUCT_CATALOG = [{"code": "CANMAYA_500", "name": "Canmaya 24x500g", "allowedMachines": ["M1", "M2", "M3"], "machineRates": {"M1": 1.518519, "M2": 1.518519, "M3": 0.763889}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "HASMAYA_500", "name": "Hasmaya 24x500g", "allowedMachines": ["M1", "M2", "M3"], "machineRates": {"M1": 1.518519, "M2": 1.518519, "M3": 0.763889}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "HASMAYA_SYRIA_500", "name": "Hasmaya Suriye 500g", "allowedMachines": ["M1", "M2", "M3"], "machineRates": {"M1": 1.518519, "M2": 1.518519, "M3": 0.763889}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "LELION_500", "name": "Le Lion CYB 500g GEOR", "allowedMachines": ["M1", "M2", "M3"], "machineRates": {"M1": 1.518519, "M2": 1.518519, "M3": 0.763889}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "LESAF_1000", "name": "Lesafmaya Yaş Maya 1kg", "allowedMachines": ["M4"], "machineRates": {"M4": 1.50463}, "targetDepots": ["DEPO1", "DEPO2", "DEPO3"], "boxesPerPallet": 108, "group": "1KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "LESAF_500", "name": "Lesafmaya Yaş Maya 500g", "allowedMachines": ["M1", "M2", "M3"], "machineRates": {"M1": 1.518519, "M2": 1.518519, "M3": 0.763889}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "PANPAN_500", "name": "Panpan CYB 500g GEOR", "allowedMachines": ["M1", "M2", "M3"], "machineRates": {"M1": 1.518519, "M2": 1.518519, "M3": 0.763889}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "RENDE_25KG", "name": "Rende 25kg", "allowedMachines": ["M4"], "machineRates": {"M4": 0.625}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 40, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "MAYAZIM_500", "name": "mayazim", "allowedMachines": ["M1"], "machineRates": {"M1": 1.296296}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "MAYAZIM_PLUS_500", "name": "mayazim plus", "allowedMachines": ["M1"], "machineRates": {"M1": 1.296296}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "YUVA_40", "name": "yuva 40", "allowedMachines": ["M1", "M2", "M3"], "machineRates": {"M1": 1.518519, "M2": 1.518519, "M3": 0.763889}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "YUVA_50", "name": "yuva 50", "allowedMachines": ["M1", "M2", "M3"], "machineRates": {"M1": 1.518519, "M2": 1.518519, "M3": 0.763889}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "OZMAYA_FAST_BG_500", "name": "Özmaya Hızlı 500 g Bulgaria", "allowedMachines": ["M1", "M2"], "machineRates": {"M1": 1.296296, "M2": 1.296296}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "OZMAYA_FAST_500", "name": "Özmaya Hızlı 500g", "allowedMachines": ["M1", "M2"], "machineRates": {"M1": 1.296296, "M2": 1.296296}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "OZMAYA_MINIPACK_500", "name": "Özmaya Minipack Yaş Maya 500g", "allowedMachines": ["M1", "M2", "M3"], "machineRates": {"M1": 6.0, "M2": 6.0, "M3": 6.0}, "targetDepots": ["DEPO1", "DEPO2", "DEPO3"], "boxesPerPallet": 60, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "OZMAYA_OSMO_BG_500", "name": "Özmaya Osmo 500 g Bulgaria", "allowedMachines": ["M1", "M2"], "machineRates": {"M1": 1.296296, "M2": 1.296296}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "OZMAYA_OSMO_500", "name": "Özmaya Osmo 500g", "allowedMachines": ["M1", "M2"], "machineRates": {"M1": 1.296296, "M2": 1.296296}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "OZMAYA_1000", "name": "Özmaya Yaş Maya 1kg", "allowedMachines": ["M4"], "machineRates": {"M4": 1.50463}, "targetDepots": ["DEPO1", "DEPO2", "DEPO3"], "boxesPerPallet": 108, "group": "1KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "OZMAYA_500", "name": "Özmaya Yaş Maya 500g", "allowedMachines": ["M1", "M2", "M3"], "machineRates": {"M1": 1.518519, "M2": 1.518519, "M3": 0.763889}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}, {"code": "OZMAYA_GREEN_500", "name": "Özmaya Yeşil 500g", "allowedMachines": ["M1", "M2"], "machineRates": {"M1": 1.296296, "M2": 1.296296}, "targetDepots": ["DEPO3", "DEPO2", "DEPO1"], "boxesPerPallet": 108, "group": "0.5KG", "parallelMode": "ALLOW_WITH_OTHER_MACHINES"}];
+const MACHINE_CATALOG = [{"name": "M1", "ratePerHour": 1.5, "productGroup": "0.5KG", "enabled": true}, {"name": "M2", "ratePerHour": 1.5, "productGroup": "0.5KG", "enabled": true}, {"name": "M3", "ratePerHour": 0.8, "productGroup": "0.5KG", "enabled": true}, {"name": "M4", "ratePerHour": 2.9, "productGroup": "1KG", "enabled": true}];
+const DEFAULT_LAYOUT = {"DEPO1": {"slots": [{"id": "A1", "x": 642, "y": 660, "w": 100, "h": 120}, {"id": "A2", "x": 642, "y": 805, "w": 100, "h": 120}, {"id": "A3", "x": 642, "y": 950, "w": 100, "h": 120}, {"id": "A4", "x": 642, "y": 1095, "w": 100, "h": 120}, {"id": "A5", "x": 767, "y": 660, "w": 100, "h": 120}, {"id": "A6", "x": 767, "y": 805, "w": 100, "h": 120}, {"id": "A7", "x": 767, "y": 950, "w": 100, "h": 120}, {"id": "A8", "x": 767, "y": 1095, "w": 100, "h": 120}, {"id": "A9", "x": 892, "y": 660, "w": 100, "h": 120}, {"id": "A10", "x": 892, "y": 805, "w": 100, "h": 120}, {"id": "A11", "x": 892, "y": 950, "w": 100, "h": 120}, {"id": "A12", "x": 892, "y": 1095, "w": 100, "h": 120}, {"id": "B1", "x": 2146, "y": 1281, "w": 100, "h": 120}, {"id": "B2", "x": 2146, "y": 1136, "w": 100, "h": 120}, {"id": "B3", "x": 2146, "y": 991, "w": 100, "h": 120}, {"id": "B4", "x": 2146, "y": 846, "w": 100, "h": 120}, {"id": "B5", "x": 2146, "y": 701, "w": 100, "h": 120}, {"id": "B6", "x": 2146, "y": 556, "w": 100, "h": 120}, {"id": "B7", "x": 2146, "y": 411, "w": 100, "h": 120}, {"id": "B8", "x": 2146, "y": 266, "w": 100, "h": 120}, {"id": "B9", "x": 2021, "y": 1281, "w": 100, "h": 120}, {"id": "B10", "x": 2021, "y": 1136, "w": 100, "h": 120}, {"id": "B11", "x": 2021, "y": 991, "w": 100, "h": 120}, {"id": "B12", "x": 2021, "y": 846, "w": 100, "h": 120}, {"id": "B13", "x": 2021, "y": 701, "w": 100, "h": 120}, {"id": "B14", "x": 2021, "y": 556, "w": 100, "h": 120}, {"id": "B15", "x": 2021, "y": 411, "w": 100, "h": 120}, {"id": "B16", "x": 2021, "y": 266, "w": 100, "h": 120}, {"id": "B17", "x": 1896, "y": 1281, "w": 100, "h": 120}, {"id": "B18", "x": 1896, "y": 1136, "w": 100, "h": 120}, {"id": "B19", "x": 1896, "y": 991, "w": 100, "h": 120}, {"id": "B20", "x": 1896, "y": 846, "w": 100, "h": 120}, {"id": "B21", "x": 1896, "y": 701, "w": 100, "h": 120}, {"id": "B22", "x": 1896, "y": 556, "w": 100, "h": 120}, {"id": "B23", "x": 1896, "y": 411, "w": 100, "h": 120}, {"id": "B24", "x": 1896, "y": 266, "w": 100, "h": 120}, {"id": "B25", "x": 1771, "y": 1281, "w": 100, "h": 120}, {"id": "B26", "x": 1771, "y": 1136, "w": 100, "h": 120}, {"id": "B27", "x": 1771, "y": 991, "w": 100, "h": 120}, {"id": "B28", "x": 1771, "y": 846, "w": 100, "h": 120}, {"id": "B29", "x": 1771, "y": 701, "w": 100, "h": 120}, {"id": "B30", "x": 1771, "y": 556, "w": 100, "h": 120}, {"id": "B31", "x": 1771, "y": 411, "w": 100, "h": 120}, {"id": "B32", "x": 1771, "y": 266, "w": 100, "h": 120}, {"id": "B33", "x": 1646, "y": 1281, "w": 100, "h": 120}, {"id": "B34", "x": 1646, "y": 1136, "w": 100, "h": 120}, {"id": "B35", "x": 1646, "y": 991, "w": 100, "h": 120}, {"id": "B36", "x": 1646, "y": 846, "w": 100, "h": 120}, {"id": "B37", "x": 1646, "y": 701, "w": 100, "h": 120}, {"id": "B38", "x": 1646, "y": 556, "w": 100, "h": 120}, {"id": "B39", "x": 1646, "y": 411, "w": 100, "h": 120}, {"id": "B40", "x": 1646, "y": 266, "w": 100, "h": 120}, {"id": "B41", "x": 1521, "y": 1281, "w": 100, "h": 120}, {"id": "B42", "x": 1521, "y": 1136, "w": 100, "h": 120}, {"id": "B43", "x": 1521, "y": 991, "w": 100, "h": 120}, {"id": "B44", "x": 1521, "y": 846, "w": 100, "h": 120}, {"id": "B45", "x": 1521, "y": 701, "w": 100, "h": 120}, {"id": "B46", "x": 1521, "y": 556, "w": 100, "h": 120}, {"id": "B47", "x": 1521, "y": 411, "w": 100, "h": 120}, {"id": "B48", "x": 1521, "y": 266, "w": 100, "h": 120}], "capacity": 60, "label": "DEPO1"}, "DEPO2": {"slots": [{"id": "C1", "x": 668, "y": 1451, "w": 100, "h": 120}, {"id": "C2", "x": 668, "y": 1596, "w": 100, "h": 120}, {"id": "C3", "x": 668, "y": 1741, "w": 100, "h": 120}, {"id": "C4", "x": 668, "y": 1886, "w": 100, "h": 120}, {"id": "C5", "x": 668, "y": 2031, "w": 100, "h": 120}, {"id": "C6", "x": 793, "y": 1451, "w": 100, "h": 120}, {"id": "C7", "x": 793, "y": 1596, "w": 100, "h": 120}, {"id": "C8", "x": 793, "y": 1741, "w": 100, "h": 120}, {"id": "C9", "x": 793, "y": 1886, "w": 100, "h": 120}, {"id": "C10", "x": 793, "y": 2031, "w": 100, "h": 120}, {"id": "C11", "x": 918, "y": 1451, "w": 100, "h": 120}, {"id": "C12", "x": 918, "y": 1596, "w": 100, "h": 120}, {"id": "C13", "x": 918, "y": 1741, "w": 100, "h": 120}, {"id": "C14", "x": 918, "y": 1886, "w": 100, "h": 120}, {"id": "C15", "x": 918, "y": 2031, "w": 100, "h": 120}, {"id": "D1", "x": 2868, "y": 2288, "w": 100, "h": 120}, {"id": "D2", "x": 2868, "y": 2148, "w": 100, "h": 120}, {"id": "D3", "x": 2868, "y": 2008, "w": 100, "h": 120}, {"id": "D4", "x": 2868, "y": 1868, "w": 100, "h": 120}, {"id": "D5", "x": 2868, "y": 1728, "w": 100, "h": 120}, {"id": "D6", "x": 2868, "y": 1588, "w": 100, "h": 120}, {"id": "D7", "x": 2868, "y": 1448, "w": 100, "h": 120}, {"id": "D8", "x": 2748, "y": 2288, "w": 100, "h": 120}, {"id": "D9", "x": 2748, "y": 2148, "w": 100, "h": 120}, {"id": "D10", "x": 2748, "y": 2008, "w": 100, "h": 120}, {"id": "D11", "x": 2748, "y": 1868, "w": 100, "h": 120}, {"id": "D12", "x": 2748, "y": 1728, "w": 100, "h": 120}, {"id": "D13", "x": 2748, "y": 1588, "w": 100, "h": 120}, {"id": "D14", "x": 2748, "y": 1448, "w": 100, "h": 120}, {"id": "D15", "x": 2628, "y": 2288, "w": 100, "h": 120}, {"id": "D16", "x": 2628, "y": 2148, "w": 100, "h": 120}, {"id": "D17", "x": 2628, "y": 2008, "w": 100, "h": 120}, {"id": "D18", "x": 2628, "y": 1868, "w": 100, "h": 120}, {"id": "D19", "x": 2628, "y": 1728, "w": 100, "h": 120}, {"id": "D20", "x": 2628, "y": 1588, "w": 100, "h": 120}, {"id": "D21", "x": 2628, "y": 1448, "w": 100, "h": 120}, {"id": "D22", "x": 2508, "y": 2288, "w": 100, "h": 120}, {"id": "D23", "x": 2508, "y": 2148, "w": 100, "h": 120}, {"id": "D24", "x": 2508, "y": 2008, "w": 100, "h": 120}, {"id": "D25", "x": 2508, "y": 1868, "w": 100, "h": 120}, {"id": "D26", "x": 2508, "y": 1728, "w": 100, "h": 120}, {"id": "D27", "x": 2508, "y": 1588, "w": 100, "h": 120}, {"id": "D28", "x": 2508, "y": 1448, "w": 100, "h": 120}, {"id": "D29", "x": 2388, "y": 2288, "w": 100, "h": 120}, {"id": "D30", "x": 2388, "y": 2148, "w": 100, "h": 120}, {"id": "D31", "x": 2388, "y": 2008, "w": 100, "h": 120}, {"id": "D32", "x": 2388, "y": 1868, "w": 100, "h": 120}, {"id": "D33", "x": 2388, "y": 1728, "w": 100, "h": 120}, {"id": "D34", "x": 2388, "y": 1588, "w": 100, "h": 120}, {"id": "D35", "x": 2388, "y": 1448, "w": 100, "h": 120}, {"id": "D36", "x": 2268, "y": 2288, "w": 100, "h": 120}, {"id": "D37", "x": 2268, "y": 2148, "w": 100, "h": 120}, {"id": "D38", "x": 2268, "y": 2008, "w": 100, "h": 120}, {"id": "D39", "x": 2268, "y": 1868, "w": 100, "h": 120}, {"id": "D40", "x": 2268, "y": 1728, "w": 100, "h": 120}, {"id": "D41", "x": 2268, "y": 1588, "w": 100, "h": 120}, {"id": "D42", "x": 2268, "y": 1448, "w": 100, "h": 120}, {"id": "D43", "x": 2148, "y": 2288, "w": 100, "h": 120}, {"id": "D44", "x": 2148, "y": 2148, "w": 100, "h": 120}, {"id": "D45", "x": 2148, "y": 2008, "w": 100, "h": 120}, {"id": "D46", "x": 2148, "y": 1868, "w": 100, "h": 120}, {"id": "D47", "x": 2148, "y": 1728, "w": 100, "h": 120}, {"id": "D48", "x": 2148, "y": 1588, "w": 100, "h": 120}, {"id": "D49", "x": 2148, "y": 1448, "w": 100, "h": 120}, {"id": "D50", "x": 2028, "y": 2288, "w": 100, "h": 120}, {"id": "D51", "x": 2028, "y": 2148, "w": 100, "h": 120}, {"id": "D52", "x": 2028, "y": 2008, "w": 100, "h": 120}, {"id": "D53", "x": 2028, "y": 1868, "w": 100, "h": 120}, {"id": "D54", "x": 2028, "y": 1728, "w": 100, "h": 120}, {"id": "D55", "x": 2028, "y": 1588, "w": 100, "h": 120}, {"id": "D56", "x": 2028, "y": 1448, "w": 100, "h": 120}, {"id": "D57", "x": 1908, "y": 2288, "w": 100, "h": 120}, {"id": "D58", "x": 1908, "y": 2148, "w": 100, "h": 120}, {"id": "D59", "x": 1908, "y": 2008, "w": 100, "h": 120}, {"id": "D60", "x": 1908, "y": 1868, "w": 100, "h": 120}, {"id": "D61", "x": 1908, "y": 1728, "w": 100, "h": 120}, {"id": "D62", "x": 1908, "y": 1588, "w": 100, "h": 120}, {"id": "D63", "x": 1908, "y": 1448, "w": 100, "h": 120}, {"id": "D64", "x": 1788, "y": 2288, "w": 100, "h": 120}, {"id": "D65", "x": 1788, "y": 2148, "w": 100, "h": 120}, {"id": "D66", "x": 1788, "y": 2008, "w": 100, "h": 120}, {"id": "D67", "x": 1788, "y": 1868, "w": 100, "h": 120}, {"id": "D68", "x": 1788, "y": 1728, "w": 100, "h": 120}, {"id": "D69", "x": 1788, "y": 1588, "w": 100, "h": 120}, {"id": "D70", "x": 1788, "y": 1448, "w": 100, "h": 120}, {"id": "D71", "x": 1668, "y": 2288, "w": 100, "h": 120}, {"id": "D72", "x": 1668, "y": 2148, "w": 100, "h": 120}, {"id": "D73", "x": 1668, "y": 2008, "w": 100, "h": 120}, {"id": "D74", "x": 1668, "y": 1868, "w": 100, "h": 120}, {"id": "D75", "x": 1668, "y": 1728, "w": 100, "h": 120}, {"id": "D76", "x": 1668, "y": 1588, "w": 100, "h": 120}, {"id": "D77", "x": 1668, "y": 1448, "w": 100, "h": 120}, {"id": "D78", "x": 1548, "y": 2288, "w": 100, "h": 120}, {"id": "D79", "x": 1548, "y": 2148, "w": 100, "h": 120}, {"id": "D80", "x": 1548, "y": 2008, "w": 100, "h": 120}, {"id": "D81", "x": 1548, "y": 1868, "w": 100, "h": 120}, {"id": "D82", "x": 1548, "y": 1728, "w": 100, "h": 120}, {"id": "D83", "x": 1548, "y": 1588, "w": 100, "h": 120}, {"id": "D84", "x": 1548, "y": 1448, "w": 100, "h": 120}], "capacity": 99, "label": "DEPO2"}, "DEPO3": {"slots": [{"id": "E1", "x": 939, "y": 3746, "w": 120, "h": 100}, {"id": "E2", "x": 939, "y": 3611, "w": 120, "h": 100}, {"id": "E3", "x": 939, "y": 3476, "w": 120, "h": 100}, {"id": "E4", "x": 939, "y": 3341, "w": 120, "h": 100}, {"id": "E5", "x": 939, "y": 3206, "w": 120, "h": 100}, {"id": "E6", "x": 939, "y": 3071, "w": 120, "h": 100}, {"id": "E7", "x": 939, "y": 2936, "w": 120, "h": 100}, {"id": "E8", "x": 939, "y": 2801, "w": 120, "h": 100}, {"id": "E9", "x": 939, "y": 2666, "w": 120, "h": 100}, {"id": "E10", "x": 939, "y": 2531, "w": 120, "h": 100}, {"id": "F1", "x": 2209, "y": 3746, "w": 120, "h": 100}, {"id": "F2", "x": 2209, "y": 3611, "w": 120, "h": 100}, {"id": "F3", "x": 2209, "y": 3476, "w": 120, "h": 100}, {"id": "F4", "x": 2209, "y": 3341, "w": 120, "h": 100}, {"id": "F5", "x": 2209, "y": 3206, "w": 120, "h": 100}, {"id": "F6", "x": 2209, "y": 3071, "w": 120, "h": 100}, {"id": "F7", "x": 2209, "y": 2936, "w": 120, "h": 100}, {"id": "F8", "x": 2209, "y": 2801, "w": 120, "h": 100}, {"id": "F9", "x": 2209, "y": 2666, "w": 120, "h": 100}, {"id": "F10", "x": 2209, "y": 2531, "w": 120, "h": 100}, {"id": "F11", "x": 2064, "y": 3746, "w": 120, "h": 100}, {"id": "F12", "x": 2064, "y": 3611, "w": 120, "h": 100}, {"id": "F13", "x": 2064, "y": 3476, "w": 120, "h": 100}, {"id": "F14", "x": 2064, "y": 3341, "w": 120, "h": 100}, {"id": "F15", "x": 2064, "y": 3206, "w": 120, "h": 100}, {"id": "F16", "x": 2064, "y": 3071, "w": 120, "h": 100}, {"id": "F17", "x": 2064, "y": 2936, "w": 120, "h": 100}, {"id": "F18", "x": 2064, "y": 2801, "w": 120, "h": 100}, {"id": "F19", "x": 2064, "y": 2666, "w": 120, "h": 100}, {"id": "F20", "x": 2064, "y": 2531, "w": 120, "h": 100}, {"id": "F21", "x": 1919, "y": 3746, "w": 120, "h": 100}, {"id": "F22", "x": 1919, "y": 3611, "w": 120, "h": 100}, {"id": "F23", "x": 1919, "y": 3476, "w": 120, "h": 100}, {"id": "F24", "x": 1919, "y": 3341, "w": 120, "h": 100}, {"id": "F25", "x": 1919, "y": 3206, "w": 120, "h": 100}, {"id": "F26", "x": 1919, "y": 3071, "w": 120, "h": 100}, {"id": "F27", "x": 1919, "y": 2936, "w": 120, "h": 100}, {"id": "F28", "x": 1919, "y": 2801, "w": 120, "h": 100}, {"id": "F29", "x": 1919, "y": 2666, "w": 120, "h": 100}, {"id": "F30", "x": 1919, "y": 2531, "w": 120, "h": 100}, {"id": "F31", "x": 1774, "y": 3746, "w": 120, "h": 100}, {"id": "F32", "x": 1774, "y": 3611, "w": 120, "h": 100}, {"id": "F33", "x": 1774, "y": 3476, "w": 120, "h": 100}, {"id": "F34", "x": 1774, "y": 3341, "w": 120, "h": 100}, {"id": "F35", "x": 1774, "y": 3206, "w": 120, "h": 100}, {"id": "F36", "x": 1774, "y": 3071, "w": 120, "h": 100}, {"id": "F37", "x": 1774, "y": 2936, "w": 120, "h": 100}, {"id": "F38", "x": 1774, "y": 2801, "w": 120, "h": 100}, {"id": "F39", "x": 1774, "y": 2666, "w": 120, "h": 100}, {"id": "F40", "x": 1774, "y": 2531, "w": 120, "h": 100}, {"id": "F41", "x": 1629, "y": 3746, "w": 120, "h": 100}, {"id": "F42", "x": 1629, "y": 3611, "w": 120, "h": 100}, {"id": "F43", "x": 1629, "y": 3476, "w": 120, "h": 100}, {"id": "F44", "x": 1629, "y": 3341, "w": 120, "h": 100}, {"id": "F45", "x": 1629, "y": 3206, "w": 120, "h": 100}, {"id": "F46", "x": 1629, "y": 3071, "w": 120, "h": 100}, {"id": "F47", "x": 1629, "y": 2936, "w": 120, "h": 100}, {"id": "F48", "x": 1629, "y": 2801, "w": 120, "h": 100}, {"id": "F49", "x": 1629, "y": 2666, "w": 120, "h": 100}, {"id": "F50", "x": 1629, "y": 2531, "w": 120, "h": 100}, {"id": "F51", "x": 1484, "y": 3746, "w": 120, "h": 100}, {"id": "F52", "x": 1484, "y": 3611, "w": 120, "h": 100}, {"id": "F53", "x": 1484, "y": 3476, "w": 120, "h": 100}, {"id": "F54", "x": 1484, "y": 3341, "w": 120, "h": 100}, {"id": "F55", "x": 1484, "y": 3206, "w": 120, "h": 100}, {"id": "F56", "x": 1484, "y": 3071, "w": 120, "h": 100}, {"id": "F57", "x": 1484, "y": 2936, "w": 120, "h": 100}, {"id": "F58", "x": 1484, "y": 2801, "w": 120, "h": 100}, {"id": "F59", "x": 1484, "y": 2666, "w": 120, "h": 100}, {"id": "F60", "x": 1484, "y": 2531, "w": 120, "h": 100}, {"id": "F61", "x": 1339, "y": 3746, "w": 120, "h": 100}, {"id": "F62", "x": 1339, "y": 3611, "w": 120, "h": 100}, {"id": "F63", "x": 1339, "y": 3476, "w": 120, "h": 100}, {"id": "F64", "x": 1339, "y": 3341, "w": 120, "h": 100}, {"id": "F65", "x": 1339, "y": 3206, "w": 120, "h": 100}, {"id": "F66", "x": 1339, "y": 3071, "w": 120, "h": 100}, {"id": "F67", "x": 1339, "y": 2936, "w": 120, "h": 100}, {"id": "F68", "x": 1339, "y": 2801, "w": 120, "h": 100}, {"id": "F69", "x": 1339, "y": 2666, "w": 120, "h": 100}, {"id": "F70", "x": 1339, "y": 2531, "w": 120, "h": 100}], "capacity": 80, "label": "DEPO3"}, "PALET_BEKLEME": {"slots": [{"id": "P1", "x": 2791, "y": 1283, "w": 100, "h": 120}, {"id": "P2", "x": 2791, "y": 1143, "w": 100, "h": 120}, {"id": "P3", "x": 2791, "y": 1003, "w": 100, "h": 120}, {"id": "P4", "x": 2791, "y": 863, "w": 100, "h": 120}, {"id": "P5", "x": 2791, "y": 723, "w": 100, "h": 120}, {"id": "P6", "x": 2791, "y": 583, "w": 100, "h": 120}, {"id": "P7", "x": 2791, "y": 443, "w": 100, "h": 120}, {"id": "P8", "x": 2791, "y": 303, "w": 100, "h": 120}, {"id": "P9", "x": 2791, "y": 163, "w": 100, "h": 120}, {"id": "P10", "x": 2791, "y": 23, "w": 100, "h": 120}, {"id": "P11", "x": 2671, "y": 1283, "w": 100, "h": 120}, {"id": "P12", "x": 2671, "y": 1143, "w": 100, "h": 120}, {"id": "P13", "x": 2671, "y": 1003, "w": 100, "h": 120}, {"id": "P14", "x": 2671, "y": 863, "w": 100, "h": 120}, {"id": "P15", "x": 2671, "y": 723, "w": 100, "h": 120}, {"id": "P16", "x": 2671, "y": 583, "w": 100, "h": 120}, {"id": "P17", "x": 2671, "y": 443, "w": 100, "h": 120}, {"id": "P18", "x": 2671, "y": 303, "w": 100, "h": 120}, {"id": "P19", "x": 2671, "y": 163, "w": 100, "h": 120}, {"id": "P20", "x": 2671, "y": 23, "w": 100, "h": 120}, {"id": "P21", "x": 2551, "y": 1283, "w": 100, "h": 120}, {"id": "P22", "x": 2551, "y": 1143, "w": 100, "h": 120}, {"id": "P23", "x": 2551, "y": 1003, "w": 100, "h": 120}, {"id": "P24", "x": 2551, "y": 863, "w": 100, "h": 120}, {"id": "P25", "x": 2551, "y": 723, "w": 100, "h": 120}, {"id": "P26", "x": 2551, "y": 583, "w": 100, "h": 120}, {"id": "P27", "x": 2551, "y": 443, "w": 100, "h": 120}, {"id": "P28", "x": 2551, "y": 303, "w": 100, "h": 120}, {"id": "P29", "x": 2551, "y": 163, "w": 100, "h": 120}, {"id": "P30", "x": 2551, "y": 23, "w": 100, "h": 120}, {"id": "P31", "x": 2431, "y": 1283, "w": 100, "h": 120}, {"id": "P32", "x": 2431, "y": 1143, "w": 100, "h": 120}, {"id": "P33", "x": 2431, "y": 1003, "w": 100, "h": 120}, {"id": "P34", "x": 2431, "y": 863, "w": 100, "h": 120}, {"id": "P35", "x": 2431, "y": 723, "w": 100, "h": 120}, {"id": "P36", "x": 2431, "y": 583, "w": 100, "h": 120}, {"id": "P37", "x": 2431, "y": 443, "w": 100, "h": 120}, {"id": "P38", "x": 2431, "y": 303, "w": 100, "h": 120}, {"id": "P39", "x": 2431, "y": 163, "w": 100, "h": 120}, {"id": "P40", "x": 2431, "y": 23, "w": 100, "h": 120}], "capacity": 40, "label": "PALET_BEKLEME"}};
+const STORAGE_KEY = 'ops_hub_pwlog_v2';
+const REAL_DEPOTS = ['DEPO1','DEPO2','DEPO3','PALET_BEKLEME'];
+const SOURCE_DEPOTS = ['AUTO','DEPO1','DEPO2','DEPO3','PALET_BEKLEME','BEKLEYEN'];
+
+const App = {
+  state: null,
+  ui: {
+    tab: 'production',
+    subtabs: { production:'plan' },
+    editingPlanId: null,
+    vehicleDraftLines: [],
+    transferRecommendations: [],
+  }
+};
+
+function deepClone(obj){ return JSON.parse(JSON.stringify(obj)); }
+function uid(prefix){ return prefix + '-' + Math.random().toString(36).slice(2,10) + '-' + Date.now().toString(36); }
+function parseNum(v){ const n = Number(v); return Number.isFinite(n) ? n : 0; }
+function fmtInt(v){ return new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(parseNum(v)); }
+function fmtDateTime(v){ if(!v) return '—'; const d = new Date(v); if(Number.isNaN(d.getTime())) return v; return new Intl.DateTimeFormat('tr-TR',{dateStyle:'short',timeStyle:'short'}).format(d); }
+function fmtHours(v){ return new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1}).format(parseNum(v)); }
+function toLocalInputValue(date){ const d = date instanceof Date ? date : new Date(date); if(Number.isNaN(d.getTime())) return ''; const pad=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function escapeHtml(s){ return String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function colorFromText(text){ const str=String(text||'X'); let hash=0; for(let i=0;i<str.length;i++) hash = str.charCodeAt(i) + ((hash<<5)-hash); const h=Math.abs(hash)%360; return 'hsl(' + h + ', 70%, 72%)'; }
+function getProduct(code){ return PRODUCT_CATALOG.find(p => p.code === code) || null; }
+function getMachine(name){ return MACHINE_CATALOG.find(m => m.name === name) || null; }
+function durationHours(startAt,endAt){ const a = new Date(startAt); const b = new Date(endAt); if(Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return 0; return Math.max(0, (b - a)/36e5); }
+function overlapHours(a1,a2,b1,b2){ const a = new Date(a1).getTime(); const b = new Date(a2).getTime(); const c = new Date(b1).getTime(); const d = new Date(b2).getTime(); if([a,b,c,d].some(Number.isNaN)) return 0; return Math.max(0, (Math.min(b,d)-Math.max(a,c))/36e5); }
+function sortByDateAsc(a,b){ const ta = new Date(a.at || a).getTime(); const tb = new Date(b.at || b).getTime(); return ta - tb; }
+function productSupportsMachine(productCode,machine){ const p = getProduct(productCode); return !!(p && p.allowedMachines.includes(machine)); }
+function timeStringToMinutes(value){ const [hh,mm] = String(value || '00:00').split(':').map(v => parseInt(v,10)); return Math.max(0, (Number.isFinite(hh) ? hh : 0) * 60 + (Number.isFinite(mm) ? mm : 0)); }
+function planningConfig(){
+  const cfg = App.state?.config?.transferPlanning || {};
+  return {
+    workerShiftStart: cfg.workerShiftStart || '08:00',
+    workerShiftEnd: cfg.workerShiftEnd || '17:00',
+    safetyBufferMin: Math.max(0, Math.round(parseNum(cfg.safetyBufferMin || 60))),
+    reservePallets: Math.max(0, Math.round(parseNum(cfg.reservePallets || 4)))
+  };
+}
+function getShiftWindowForDay(dateInput, startTime, endTime){
+  const ref = new Date(dateInput);
+  if(Number.isNaN(ref.getTime())) return null;
+  const startMin = timeStringToMinutes(startTime);
+  const endMin = timeStringToMinutes(endTime);
+  const start = new Date(ref);
+  start.setHours(Math.floor(startMin/60), startMin%60, 0, 0);
+  const end = new Date(ref);
+  end.setHours(Math.floor(endMin/60), endMin%60, 0, 0);
+  if(endMin <= startMin) end.setDate(end.getDate() + 1);
+  return { start, end };
+}
+function getShiftWindowContaining(dateInput, startTime, endTime){
+  const date = new Date(dateInput);
+  if(Number.isNaN(date.getTime())) return null;
+  for(const offset of [0,-1,1]){
+    const ref = new Date(date);
+    ref.setDate(ref.getDate() + offset);
+    const win = getShiftWindowForDay(ref, startTime, endTime);
+    if(win && date >= win.start && date <= win.end) return win;
+  }
+  return null;
+}
+function isWithinShift(dateInput, startTime, endTime){ return !!getShiftWindowContaining(dateInput, startTime, endTime); }
+function latestWorkingMomentBefore(dateInput, startTime, endTime){
+  const date = new Date(dateInput);
+  if(Number.isNaN(date.getTime())) return null;
+  const active = getShiftWindowContaining(date, startTime, endTime);
+  if(active) return date;
+  const candidates = [];
+  for(const offset of [0,-1,-2]){
+    const ref = new Date(date);
+    ref.setDate(ref.getDate() + offset);
+    const win = getShiftWindowForDay(ref, startTime, endTime);
+    if(win && win.end <= date) candidates.push(win.end);
+  }
+  if(candidates.length) return new Date(Math.max(...candidates.map(x => x.getTime())));
+  const prev = getShiftWindowForDay(new Date(date.getTime() - 86400000), startTime, endTime);
+  return prev ? prev.end : date;
+}
+function minutesBetween(a,b){
+  const ta = new Date(a).getTime();
+  const tb = new Date(b).getTime();
+  if([ta,tb].some(Number.isNaN)) return 0;
+  return Math.round((tb - ta) / 60000);
+}
+function fmtRelativeMinutes(totalMinutes){
+  const mins = Math.round(parseNum(totalMinutes));
+  const sign = mins < 0 ? '-' : '';
+  const abs = Math.abs(mins);
+  const h = Math.floor(abs / 60);
+  const m = abs % 60;
+  return sign + (h ? `${h}s ${m}dk` : `${m}dk`);
+}
+function recommendationTargetDepot(depot){ return ({ DEPO3:'DEPO2', DEPO2:'DEPO1', DEPO1:'PALET_BEKLEME', PALET_BEKLEME:'DEPO2' })[depot] || 'DEPO2'; }
+function describeFillReason(detail){
+  if(!detail) return 'Doluluk artışı';
+  if(detail.eventKind === 'production') return `Üretim girişi${detail.batchNo ? ' · Parti ' + detail.batchNo : ''}`;
+  if(detail.eventKind === 'transfer') return `Transfer girişi${detail.batchNo ? ' · Parti ' + detail.batchNo : ''}`;
+  if(detail.eventKind === 'shipment') return `Sevkiyat sonrası durum${detail.batchNo ? ' · Parti ' + detail.batchNo : ''}`;
+  return 'Planlanan olay';
+}
+function buildTransferRecommendations(sim, snapshotAtInput){
+  const cfg = planningConfig();
+  const snapshotAt = new Date(snapshotAtInput || sim?.at || new Date());
+  if(Number.isNaN(snapshotAt.getTime())) return [];
+  const out = [];
+  for(const depot of REAL_DEPOTS){
+    const detail = sim?.nextFillDetail?.[depot];
+    if(!detail || !detail.at) continue;
+    const fillAt = new Date(detail.at);
+    if(Number.isNaN(fillAt.getTime())) continue;
+    const latestActionRaw = new Date(fillAt.getTime() - cfg.safetyBufferMin * 60000);
+    const actionAt = latestWorkingMomentBefore(latestActionRaw, cfg.workerShiftStart, cfg.workerShiftEnd);
+    const overdue = actionAt && actionAt.getTime() < snapshotAt.getTime();
+    const inShiftAtFill = isWithinShift(fillAt, cfg.workerShiftStart, cfg.workerShiftEnd);
+    const targetDepot = recommendationTargetDepot(depot);
+    const recommendedQty = Math.max(1, Math.round(parseNum(detail.shortage || 0) + cfg.reservePallets));
+    let shiftNote = inShiftAtFill ? 'Dolma anı depocu mesaisine denk geliyor.' : 'Dolma anı depocu mesaisi dışında kalıyor.';
+    if(overdue) shiftNote = 'Aksiyon zamanı geçmiş; ilk uygun anda transfer açılmalı.';
+    out.push({
+      depot,
+      fillAt: fillAt.toISOString(),
+      actionAt: actionAt ? actionAt.toISOString() : latestActionRaw.toISOString(),
+      latestActionRaw: latestActionRaw.toISOString(),
+      minutesToFill: minutesBetween(snapshotAt, fillAt),
+      minutesToAction: minutesBetween(snapshotAt, actionAt || latestActionRaw),
+      usedNow: parseNum(sim.depotTotals?.[depot]),
+      cap: parseNum(sim.capacities?.[depot]),
+      eventKind: detail.eventKind,
+      batchNo: detail.batchNo || '',
+      qty: parseNum(detail.qty || 0),
+      shortage: Math.max(0, Math.round(parseNum(detail.shortage || 0))),
+      recommendedQty,
+      targetDepot,
+      reason: describeFillReason(detail),
+      shiftNote,
+      overdue,
+      inShiftAtFill
+    });
+  }
+  return out.sort((a,b) => new Date(a.fillAt) - new Date(b.fillAt));
+}
+
+function checkpointMinuteValue(v){
+  const local = toLocalInputValue(v);
+  return local ? local.slice(0,16) : '';
+}
+function checkpointKey(depot, fillAt){
+  return `${String(depot || '').trim()}|${checkpointMinuteValue(fillAt)}`;
+}
+function syncFillCheckpoints(recommendations){
+  if(!App.state.ui) App.state.ui = {};
+  const existing = Array.isArray(App.state.ui.fillCheckpoints) ? App.state.ui.fillCheckpoints : [];
+  const mapped = new Map(existing.map(cp => [cp.key || checkpointKey(cp.depot, cp.fillAt), cp]));
+  let changed = !Array.isArray(App.state.ui.fillCheckpoints);
+  for(const rec of (recommendations || [])){
+    const key = checkpointKey(rec.depot, rec.fillAt);
+    const base = {
+      id: mapped.get(key)?.id || uid('FILL'),
+      key,
+      depot: rec.depot,
+      fillAt: checkpointMinuteValue(rec.fillAt),
+      batchNo: rec.batchNo || '',
+      reason: rec.reason || '',
+      targetDepot: rec.targetDepot || recommendationTargetDepot(rec.depot),
+      shortage: Math.max(0, Math.round(parseNum(rec.shortage || 0))),
+      recommendedQty: Math.max(1, Math.round(parseNum(rec.recommendedQty || 1))),
+      createdAt: mapped.get(key)?.createdAt || new Date().toISOString()
+    };
+    const prev = mapped.get(key);
+    const merged = Object.assign({}, prev || {}, base);
+    if(!prev || JSON.stringify(prev) != JSON.stringify(merged)){
+      mapped.set(key, merged);
+      changed = true;
+    }
+  }
+  const nextList = Array.from(mapped.values())
+    .sort((a,b) => new Date(a.fillAt) - new Date(b.fillAt))
+    .slice(-40);
+  if(changed || nextList.length !== existing.length || nextList.some((cp, i) => (existing[i]?.key || '') !== cp.key)){
+    App.state.ui.fillCheckpoints = nextList;
+    if(!App.state.ui.selectedFillCheckpointId && nextList.length) App.state.ui.selectedFillCheckpointId = nextList[0].id;
+    return true;
+  }
+  return false;
+}
+function evaluateFillCheckpoint(checkpoint){
+  const sim = computeWarehouseSnapshot(checkpoint.fillAt);
+  const used = parseNum(sim?.depotTotals?.[checkpoint.depot]);
+  const cap = parseNum(sim?.capacities?.[checkpoint.depot]);
+  const depotRows = (sim?.batchRows || [])
+    .map(row => Object.assign({}, row, { depotQty: parseNum(row.depots?.[checkpoint.depot] || 0) }))
+    .filter(row => row.depotQty > 0)
+    .sort((a,b) => b.depotQty - a.depotQty || String(a.batchNo).localeCompare(String(b.batchNo), 'tr'));
+  const totalInDepot = depotRows.reduce((sum, row) => sum + row.depotQty, 0);
+  const isFilled = used >= cap;
+  return Object.assign({}, checkpoint, {
+    sim,
+    used,
+    cap,
+    free: Math.max(0, cap - used),
+    isFilled,
+    liveShortage: Math.max(0, used - cap),
+    depotRows,
+    totalInDepot,
+    snapshotAt: checkpoint.fillAt,
+    liveTargetDepot: recommendationTargetDepot(checkpoint.depot)
+  });
+}
+function resolveSelectedCheckpoint(statuses, snapshotAt){
+  const snapshotMinute = checkpointMinuteValue(snapshotAt);
+  const exact = (statuses || []).find(item => checkpointMinuteValue(item.fillAt) === snapshotMinute);
+  let selected = exact || (statuses || []).find(item => item.id === App.state.ui.selectedFillCheckpointId) || null;
+  if(!selected && statuses?.length) selected = statuses.find(item => item.isFilled) || statuses[0];
+  if(selected) App.state.ui.selectedFillCheckpointId = selected.id;
+  return selected;
+}
+function renderQuickFillButtons(statuses, snapshotAt){
+  const currentMinute = checkpointMinuteValue(snapshotAt);
+  const host = document.getElementById('quickFillButtons');
+  if(!statuses.length){
+    host.innerHTML = '<div class="empty" style="width:100%;">Henüz hızlı erişim saati oluşmadı. İlk dolma tahmini çıktığında burada kırmızı buton görünecek; transfer açınca aynı saat yeşile dönecek.</div>';
+    return;
+  }
+  host.innerHTML = statuses.map(item => {
+    const selected = checkpointMinuteValue(item.fillAt) === currentMinute;
+    const cls = item.isFilled ? 'danger' : 'good';
+    const label = item.isFilled ? 'Doluyor / dolu' : 'Artık dolmuyor';
+    return `<button class="btn ${cls} quick-jump-btn" data-fill-checkpoint="${item.id}" style="${selected ? 'box-shadow:0 0 0 3px rgba(47,111,237,.18);' : ''}"><strong>${escapeHtml(item.depot)}</strong><div>${fmtDateTime(item.fillAt)}</div><small>${escapeHtml(label)}</small></button>`;
+  }).join('');
+}
+function renderFillMomentDetail(selected){
+  const summaryEl = document.getElementById('fillMomentSummary');
+  const tableEl = document.getElementById('fillMomentTable');
+  if(!selected){
+    summaryEl.innerHTML = '<div class="empty">Dolma saatine ait bir buton seçince detay burada açılır.</div>';
+    tableEl.innerHTML = '';
+    return;
+  }
+  const totalDepot = Math.max(1, selected.totalInDepot || 0);
+  const statusBadge = selected.isFilled ? '<span class="badge danger">Bu saatte depo dolu</span>' : '<span class="badge good">Bu saatte dolma yok</span>';
+  const noteClass = selected.isFilled ? 'warn' : 'good';
+  summaryEl.innerHTML = `
+    <div class="card flat" style="padding:0;">
+      <div class="card-head" style="margin-bottom:12px;"><div><h3>${escapeHtml(selected.depot)} · ${fmtDateTime(selected.fillAt)}</h3><div class="helper">${escapeHtml(selected.reason || 'Kayıtlı kritik saat')}</div></div>${statusBadge}</div>
+      <div class="kv-grid">
+        <div class="kv-box"><div class="k">Depo doluluk</div><div class="v">${fmtInt(selected.used)} / ${fmtInt(selected.cap)}</div></div>
+        <div class="kv-box"><div class="k">Tetikleyen parti</div><div class="v mono">${escapeHtml(selected.batchNo || '—')}</div></div>
+        <div class="kv-box"><div class="k">Hedef depo</div><div class="v">${escapeHtml(selected.targetDepot || selected.liveTargetDepot || '—')}</div></div>
+        <div class="kv-box"><div class="k">İlk geçemeyen miktar</div><div class="v">${fmtInt(selected.shortage || 0)} palet</div></div>
+      </div>
+      <div class="note ${noteClass}" style="margin-top:12px;">
+        <strong>${selected.isFilled ? 'Bu saatte hâlâ risk var.' : 'Bu saat yeşile döndü.'}</strong>
+        <div style="margin-top:6px;">${selected.isFilled ? `${escapeHtml(selected.depot)} bu saatte ${fmtInt(selected.used)} palet ile kapasitede veya üstünde görünüyor.` : `${escapeHtml(selected.depot)} bu saatte ${fmtInt(selected.free)} palet boşlukla çalışıyor.`} Aktarma hedefi: <strong>${escapeHtml(selected.targetDepot || selected.liveTargetDepot || '—')}</strong>.</div>
+      </div>
+    </div>`;
+  if(selected.depotRows.length){
+    tableEl.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Parti</th><th>Ürün</th><th class="right">Bu depodaki adet</th><th class="right">Depo payı</th><th class="right">Diğer depolar</th><th class="right">BEKLEYEN</th><th class="right">Sevk</th></tr></thead><tbody>' + selected.depotRows.map(row => {
+      const share = Math.round((100 * row.depotQty) / totalDepot);
+      const other = ['DEPO3','DEPO2','DEPO1','PALET_BEKLEME'].filter(dep => dep !== selected.depot).reduce((sum, dep) => sum + parseNum(row.depots?.[dep] || 0), 0);
+      return `<tr><td class="mono">${escapeHtml(row.batchNo)}</td><td>${escapeHtml(row.productName || row.productCode || '—')}<div class="helper mono">${escapeHtml(row.productCode || '')}</div></td><td class="right">${fmtInt(row.depotQty)}</td><td class="right">%${fmtInt(share)}</td><td class="right">${fmtInt(other)}</td><td class="right ${parseNum(row.depots?.BEKLEYEN) ? 'danger-text' : ''}">${fmtInt(row.depots?.BEKLEYEN || 0)}</td><td class="right">${fmtInt(row.totalShipped || 0)}</td></tr>`;
+    }).join('') + '</tbody></table></div>';
+  } else {
+    tableEl.innerHTML = '<div class="empty">Bu saatte seçili depoda palet görünmüyor.</div>';
+  }
+}
+
+function makeDefaultState(){
+  const now = new Date();
+  const d0 = toLocalInputValue(now).slice(0,10);
+  const p1 = getProduct('OZMAYA_500') || PRODUCT_CATALOG[0];
+  const p2 = getProduct('LESAF_1000') || PRODUCT_CATALOG[1];
+  const p3 = getProduct('OZMAYA_FAST_500') || PRODUCT_CATALOG[2];
+  return {
+    version: 2,
+    config: {
+      capacities: { DEPO1: DEFAULT_LAYOUT.DEPO1.capacity, DEPO2: DEFAULT_LAYOUT.DEPO2.capacity, DEPO3: DEFAULT_LAYOUT.DEPO3.capacity, PALET_BEKLEME: DEFAULT_LAYOUT.PALET_BEKLEME.capacity },
+      transferPlanning: { workerShiftStart:'08:00', workerShiftEnd:'17:00', safetyBufferMin:60, reservePallets:4 }
+    },
+    productionPlans: [
+      { id: uid('PLAN'), batchNo:'6533', productCode:p1.code, productName:p1.name, startAt: d0 + 'T00:00', endAt: d0 + 'T08:00', machines:['M1'], targetDepot:'DEPO3', note:'Gece vardiyası', plannedPallets:10 },
+      { id: uid('PLAN'), batchNo:'8552', productCode:p1.code, productName:p1.name, startAt: d0 + 'T08:00', endAt: d0 + 'T16:00', machines:['M2'], targetDepot:'DEPO3', note:'Gündüz', plannedPallets:10 },
+      { id: uid('PLAN'), batchNo:'8030', productCode:p2.code, productName:p2.name, startAt: d0 + 'T18:00', endAt: d0 + 'T23:30', machines:['M4'], targetDepot:'DEPO3', note:'1kg yüklemesi', plannedPallets:8 },
+      { id: uid('PLAN'), batchNo:'5222', productCode:p3.code, productName:p3.name, startAt: d0 + 'T21:00', endAt: d0 + 'T23:59', machines:['M1'], targetDepot:'DEPO3', note:'Gece hızlı ürün', plannedPallets:4 }
+    ],
+    manualTransfers: [
+      { id: uid('TR'), at: d0 + 'T20:00', batchNo:'6533', qty:6, fromDepot:'DEPO3', toDepot:'DEPO2', note:'Depo3 boşluk aç' }
+    ],
+    vehicles: [
+      { id: uid('VEH'), vehiclePlate:'31 ABC 123', plannedAt:d0 + 'T22:30', shippedAt:'', status:'planned', note:'Demo sevkiyat', lines:[{ id:uid('LINE'), batchNo:'8552', qty:4, sourceDepot:'AUTO' }, { id:uid('LINE'), batchNo:'6533', qty:3, sourceDepot:'AUTO' }] }
+    ],
+    productDepotRules: {},
+    batchDepotRules: { '6533':'DEPO3', '8552':'DEPO3', '8030':'DEPO3', '5222':'DEPO3' },
+    ui: { snapshotAt: d0 + 'T20:30', warehouseBatchFilter:'', krokiZoom:1.15, vehicleDraftDefaults: { plannedAt: d0 + 'T23:00' }, fillCheckpoints: [], selectedFillCheckpointId: '' }
+  };
+}
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return makeDefaultState();
+    const parsed = JSON.parse(raw);
+    if(!parsed || typeof parsed !== 'object') return makeDefaultState();
+    const base = makeDefaultState();
+    const merged = Object.assign({}, base, parsed);
+    merged.config = Object.assign({}, base.config, parsed.config || {});
+    merged.config.capacities = Object.assign({}, base.config.capacities, parsed?.config?.capacities || {});
+    merged.config.transferPlanning = Object.assign({}, base.config.transferPlanning, parsed?.config?.transferPlanning || {});
+    merged.productionPlans = Array.isArray(parsed.productionPlans) ? parsed.productionPlans : [];
+    merged.manualTransfers = Array.isArray(parsed.manualTransfers) ? parsed.manualTransfers : [];
+    merged.vehicles = Array.isArray(parsed.vehicles) ? parsed.vehicles : [];
+    merged.productDepotRules = parsed.productDepotRules || {};
+    merged.batchDepotRules = parsed.batchDepotRules || {};
+    merged.ui = Object.assign({}, base.ui, parsed.ui || {});
+    return merged;
+  } catch(err){
+    console.error(err);
+    return makeDefaultState();
+  }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(App.state)); }
+
+function suggestedPallets(productCode,machines,startAt,endAt){
+  const p = getProduct(productCode);
+  if(!p) return 0;
+  const hours = durationHours(startAt,endAt);
+  const rate = (machines || []).reduce((sum,m) => sum + parseNum(p.machineRates?.[m]), 0);
+  return Math.max(0, Math.round(hours * rate));
+}
+
+function normalizedPlans(){
+  return (App.state.productionPlans || []).map(plan => {
+    const p = getProduct(plan.productCode) || {};
+    const machines = Array.isArray(plan.machines) ? plan.machines : [];
+    const suggested = suggestedPallets(plan.productCode, machines, plan.startAt, plan.endAt);
+    return Object.assign({}, plan, {
+      productName: plan.productName || p.name || plan.productCode,
+      machines,
+      durationHours: durationHours(plan.startAt, plan.endAt),
+      suggestedPallets: suggested,
+      plannedPallets: Math.max(0, Math.round(parseNum(plan.plannedPallets || suggested))),
+      targetDepot: plan.targetDepot || p.targetDepots?.[0] || 'DEPO3'
+    });
+  }).sort((a,b) => new Date(a.startAt) - new Date(b.startAt));
+}
+
+function computeProductionDiagnostics(){
+  const plans = normalizedPlans();
+  const warnings = [];
+  const machineUsage = { M1:0, M2:0, M3:0, M4:0 };
+  for(const plan of plans){
+    if(!plan.batchNo) warnings.push({level:'danger', message:`Üretim planında batch numarası eksik: ${plan.productName}`});
+    if(!plan.productCode) warnings.push({level:'danger', message:`Ürün seçilmemiş plan var: ${plan.batchNo || '—'}`});
+    if(!plan.startAt || !plan.endAt || plan.durationHours <= 0) warnings.push({level:'danger', message:`${plan.batchNo || '—'} için başlangıç/bitiş hatalı.`});
+    if(!plan.machines.length) warnings.push({level:'danger', message:`${plan.batchNo || '—'} için en az bir makine seç.`});
+    for(const machine of plan.machines){
+      if(!productSupportsMachine(plan.productCode,machine)) warnings.push({level:'danger', message:`${plan.batchNo} / ${plan.productName} ürünü ${machine} makinesinde çalışamaz.`});
+      machineUsage[machine] += plan.durationHours;
+    }
+    if(plan.suggestedPallets && plan.plannedPallets > plan.suggestedPallets * 1.35) warnings.push({level:'warn', message:`${plan.batchNo} planlanan ${plan.plannedPallets} palet, seçilen makine hızına göre yüksek görünüyor. Öneri ≈ ${plan.suggestedPallets}.`});
+  }
+  for(let i=0;i<plans.length;i++){
+    for(let j=i+1;j<plans.length;j++){
+      const a=plans[i], b=plans[j];
+      const overlap = overlapHours(a.startAt,a.endAt,b.startAt,b.endAt);
+      if(overlap<=0) continue;
+      for(const m of a.machines){
+        if(b.machines.includes(m)) warnings.push({level:'warn', message:`Aynı anda ${m} kullanılıyor: ${a.batchNo} ile ${b.batchNo} ${fmtHours(overlap)} saat çakışıyor.`});
+      }
+      const aM4 = a.machines.includes('M4') && a.productCode !== 'RENDE_25KG';
+      const bM4 = b.machines.includes('M4') && b.productCode !== 'RENDE_25KG';
+      const a500 = a.machines.some(m => ['M1','M2','M3'].includes(m));
+      const b500 = b.machines.some(m => ['M1','M2','M3'].includes(m));
+      if((aM4 && b500) || (bM4 && a500)) warnings.push({level:'warn', message:`M4 (1kg) ile 500g hatı aynı anda çalışıyor görünüyor: ${a.batchNo} ↔ ${b.batchNo}.`});
+    }
+  }
+  return { plans, warnings, machineUsage };
+}
+
+function buildEvents(){
+  const events = [];
+  const plans = normalizedPlans();
+  for(const plan of plans){
+    const qty = Math.max(0, Math.round(parseNum(plan.plannedPallets)));
+    if(!qty) continue;
+    const start = new Date(plan.startAt).getTime();
+    const end = new Date(plan.endAt).getTime();
+    const fallback = Number.isNaN(end) ? Date.now() : end;
+    for(let i=0;i<qty;i++){
+      const t = (!Number.isNaN(start) && !Number.isNaN(end) && end > start)
+        ? new Date(start + ((i+1)/qty) * (end - start)).toISOString()
+        : new Date(fallback).toISOString();
+      const preferredDepot = App.state.batchDepotRules?.[String(plan.batchNo).trim()] || App.state.productDepotRules?.[String(plan.productCode).trim()] || plan.targetDepot || 'DEPO3';
+      events.push({kind:'production', priority:3, at:t, batchNo:String(plan.batchNo).trim(), productCode:plan.productCode, productName:plan.productName, qty:1, preferredDepot, planId:plan.id});
+    }
+  }
+  for(const tr of (App.state.manualTransfers || [])){
+    events.push({kind:'transfer', priority:2, at:new Date(tr.at).toISOString(), batchNo:String(tr.batchNo).trim(), qty:Math.max(0,Math.round(parseNum(tr.qty))), fromDepot:tr.fromDepot, toDepot:tr.toDepot, id:tr.id, note:tr.note || ''});
+  }
+  for(const veh of (App.state.vehicles || [])){
+    if(veh.status !== 'shipped') continue;
+    const at = veh.shippedAt || veh.plannedAt;
+    for(const line of (veh.lines || [])){
+      events.push({kind:'shipment', priority:1, at:new Date(at).toISOString(), batchNo:String(line.batchNo).trim(), qty:Math.max(0,Math.round(parseNum(line.qty))), sourceDepot:line.sourceDepot || 'AUTO', vehiclePlate:veh.vehiclePlate, vehicleId:veh.id, note:veh.note || ''});
+    }
+  }
+  events.sort((a,b) => {
+    const ta = new Date(a.at).getTime();
+    const tb = new Date(b.at).getTime();
+    if(ta !== tb) return ta - tb;
+    if(a.priority !== b.priority) return a.priority - b.priority;
+    return String(a.batchNo).localeCompare(String(b.batchNo));
+  });
+  return events;
+}
+
+function createBatchEntry(batchNo, meta={}){
+  return {
+    batchNo: String(batchNo || '').trim(),
+    productCode: meta.productCode || '',
+    productName: meta.productName || '',
+    depots: { DEPO1:0, DEPO2:0, DEPO3:0, PALET_BEKLEME:0, BEKLEYEN:0 },
+    totalProduced: 0,
+    totalShipped: 0
+  };
+}
+
+function snapshotCloneInventory(inventory){
+  return Array.from(inventory.values()).map(row => deepClone(row)).sort((a,b) => String(a.batchNo).localeCompare(String(b.batchNo), 'tr'));
+}
+
+function computeWarehouseSnapshot(snapshotAtInput){
+  const capacities = Object.assign({}, App.state.config.capacities);
+  const inventory = new Map();
+  const depotTotals = { DEPO1:0, DEPO2:0, DEPO3:0, PALET_BEKLEME:0 };
+  const waitingTotal = () => Array.from(inventory.values()).reduce((sum,row)=>sum+parseNum(row.depots.BEKLEYEN),0);
+  const warnings = [];
+  const eventLog = [];
+  const events = buildEvents();
+  const snapshotAt = snapshotAtInput ? new Date(snapshotAtInput).getTime() : Date.now();
+  const nextFill = { DEPO1:null, DEPO2:null, DEPO3:null, PALET_BEKLEME:null };
+  const nextFillDetail = { DEPO1:null, DEPO2:null, DEPO3:null, PALET_BEKLEME:null };
+  let snapshotRows = null;
+  let snapshotDepotTotals = null;
+  let snapshotWarningCut = 0;
+  let fillStateLogged = { DEPO1:false, DEPO2:false, DEPO3:false, PALET_BEKLEME:false };
+
+  function ensureBatch(batchNo, meta={}){
+    const key = String(batchNo || '').trim();
+    if(!inventory.has(key)) inventory.set(key, createBatchEntry(key, meta));
+    const row = inventory.get(key);
+    if(!row.productCode && meta.productCode) row.productCode = meta.productCode;
+    if(!row.productName && meta.productName) row.productName = meta.productName;
+    return row;
+  }
+  function addWarning(level, message, at){ warnings.push({ level, message, at }); }
+  function addLog(type, text, at){ eventLog.push({ type, text, at, totals: Object.assign({}, depotTotals), waiting: waitingTotal() }); }
+  function removeFromDepot(batchNo, depot, qty){
+    const row = ensureBatch(batchNo);
+    const current = parseNum(row.depots[depot] || 0);
+    const take = Math.min(current, qty);
+    row.depots[depot] = current - take;
+    if(REAL_DEPOTS.includes(depot)) depotTotals[depot] -= take;
+    if(row.depots[depot] < 0) row.depots[depot] = 0;
+    return take;
+  }
+  function addToDepot(batchNo, depot, qty, meta={}){
+    const row = ensureBatch(batchNo, meta);
+    if(depot === 'BEKLEYEN'){
+      row.depots.BEKLEYEN += qty;
+      return { moved: qty, overflow: 0 };
+    }
+    const free = Math.max(0, parseNum(capacities[depot]) - parseNum(depotTotals[depot]));
+    const moved = Math.min(qty, free);
+    if(moved > 0){ row.depots[depot] += moved; depotTotals[depot] += moved; }
+    const overflow = qty - moved;
+    if(overflow > 0) row.depots.BEKLEYEN += overflow;
+    return { moved, overflow };
+  }
+  function autoRemove(batchNo, qty){
+    let remaining = qty;
+    let removed = 0;
+    for(const depot of ['DEPO1','DEPO2','DEPO3','PALET_BEKLEME','BEKLEYEN']){
+      if(remaining <= 0) break;
+      const take = removeFromDepot(batchNo, depot, remaining);
+      remaining -= take;
+      removed += take;
+    }
+    return { removed, remaining };
+  }
+
+  for(const ev of events){
+    const eventTime = new Date(ev.at).getTime();
+    if(snapshotRows === null && eventTime > snapshotAt){
+      snapshotRows = snapshotCloneInventory(inventory);
+      snapshotDepotTotals = Object.assign({}, depotTotals);
+      snapshotWarningCut = warnings.length;
+    }
+    const beforeTotals = Object.assign({}, depotTotals);
+    if(ev.kind === 'production'){
+      const row = ensureBatch(ev.batchNo, ev);
+      row.totalProduced += ev.qty;
+      const place = addToDepot(ev.batchNo, ev.preferredDepot, ev.qty, ev);
+      if(place.overflow > 0){
+        addWarning('danger', `${fmtDateTime(ev.at)} | ${ev.preferredDepot} dolu. Parti ${ev.batchNo} için ${place.overflow} palet BEKLEYEN alanına düştü.`, ev.at);
+      }
+    }
+    if(ev.kind === 'transfer'){
+      const taken = ev.fromDepot === 'AUTO' ? autoRemove(ev.batchNo, ev.qty).removed : removeFromDepot(ev.batchNo, ev.fromDepot, ev.qty);
+      if(taken < ev.qty) addWarning('warn', `${fmtDateTime(ev.at)} | Transfer eksik. Parti ${ev.batchNo} için kaynakta ${ev.qty} yerine ${taken} palet bulundu.`, ev.at);
+      const put = addToDepot(ev.batchNo, ev.toDepot, taken, ev);
+      if(put.overflow > 0) addWarning('warn', `${fmtDateTime(ev.at)} | ${ev.toDepot} kapasitesi yetmedi. ${put.overflow} palet BEKLEYEN alanında kaldı.`, ev.at);
+      addLog('transfer', `Transfer | Parti ${ev.batchNo} | ${taken} palet | ${ev.fromDepot} → ${ev.toDepot}`, ev.at);
+    }
+    if(ev.kind === 'shipment'){
+      const res = ev.sourceDepot && ev.sourceDepot !== 'AUTO'
+        ? (() => { const t = removeFromDepot(ev.batchNo, ev.sourceDepot, ev.qty); return { removed:t, remaining:ev.qty - t }; })()
+        : autoRemove(ev.batchNo, ev.qty);
+      const row = ensureBatch(ev.batchNo, ev);
+      row.totalShipped += res.removed;
+      if(res.remaining > 0) addWarning('danger', `${fmtDateTime(ev.at)} | Araç ${ev.vehiclePlate || '—'} için sevkiyat eksik. Parti ${ev.batchNo} istenen ${ev.qty}, bulunan ${res.removed}.`, ev.at);
+      addLog('shipment', `Sevkiyat | ${ev.vehiclePlate || 'Araç'} | Parti ${ev.batchNo} | ${res.removed} palet`, ev.at);
+    }
+    if(eventTime > snapshotAt){
+      for(const depot of REAL_DEPOTS){
+        if(!nextFill[depot] && beforeTotals[depot] < capacities[depot] && depotTotals[depot] >= capacities[depot]){
+          nextFill[depot] = ev.at;
+          nextFillDetail[depot] = {
+            depot,
+            at: ev.at,
+            before: beforeTotals[depot],
+            after: depotTotals[depot],
+            cap: capacities[depot],
+            shortage: Math.max(0, depotTotals[depot] - capacities[depot]),
+            eventKind: ev.kind,
+            batchNo: ev.batchNo || '',
+            qty: ev.qty || 0,
+            preferredDepot: ev.preferredDepot || '',
+            fromDepot: ev.fromDepot || '',
+            toDepot: ev.toDepot || '',
+            sourceDepot: ev.sourceDepot || '',
+            vehiclePlate: ev.vehiclePlate || ''
+          };
+        }
+      }
+    }
+    for(const depot of REAL_DEPOTS){
+      if(!fillStateLogged[depot] && depotTotals[depot] >= capacities[depot]){
+        fillStateLogged[depot] = true;
+        addLog('capacity', `${depot} doldu`, ev.at);
+      }
+      if(fillStateLogged[depot] && depotTotals[depot] < capacities[depot]) fillStateLogged[depot] = false;
+    }
+  }
+  if(snapshotRows === null){
+    snapshotRows = snapshotCloneInventory(inventory);
+    snapshotDepotTotals = Object.assign({}, depotTotals);
+    snapshotWarningCut = warnings.length;
+  }
+  const snapshotWarnings = warnings.slice(0, snapshotWarningCut);
+  const futureWarnings = warnings.slice(snapshotWarningCut);
+  return {
+    at: new Date(snapshotAt).toISOString(),
+    capacities,
+    batchRows: snapshotRows,
+    depotTotals: snapshotDepotTotals,
+    waiting: snapshotRows.reduce((sum,row)=>sum+parseNum(row.depots.BEKLEYEN),0),
+    warnings: snapshotWarnings,
+    futureWarnings,
+    eventLog: eventLog.filter(item => new Date(item.at).getTime() <= snapshotAt),
+    nextFill,
+    nextFillDetail,
+    hasFuturePlan: buildEvents().some(ev => new Date(ev.at).getTime() > snapshotAt)
+  };
+}
+
+function renderTabs(){
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === App.ui.tab));
+  document.querySelectorAll('.tab-panel').forEach(panel => panel.hidden = panel.dataset.panel !== App.ui.tab);
+  document.querySelectorAll('.subtab-btn').forEach(btn => {
+    const key = btn.dataset.subtab;
+    btn.classList.toggle('active', App.ui.subtabs[key] === btn.dataset.subpanel);
+  });
+  document.querySelectorAll('[data-subcontent]').forEach(el => {
+    const scope = el.dataset.subcontent;
+    el.hidden = App.ui.subtabs[scope] !== el.dataset.name;
+  });
+}
+
+function renderSelectOptions(){
+  const currentPlanProduct = document.getElementById('planProduct').value;
+  const currentPlanDepot = document.getElementById('planTargetDepot').value;
+  const currentRuleProduct = document.getElementById('productRuleProduct').value;
+  const currentRuleDepot = document.getElementById('productRuleDepot').value;
+  const currentBatchRuleDepot = document.getElementById('batchRuleDepot').value;
+  const currentTransferTo = document.getElementById('transferTo').value;
+  const currentTransferFrom = document.getElementById('transferFrom').value;
+  const currentVehicleSource = document.getElementById('vehicleLineSource').value;
+  const productOpts = ['<option value="">Ürün seç</option>'].concat(PRODUCT_CATALOG.map(p => `<option value="${escapeHtml(p.code)}">${escapeHtml(p.name)} (${escapeHtml(p.code)})</option>`));
+  document.getElementById('planProduct').innerHTML = productOpts.join('');
+  document.getElementById('productRuleProduct').innerHTML = ['<option value="">Ürün seç</option>'].concat(PRODUCT_CATALOG.map(p => `<option value="${escapeHtml(p.code)}">${escapeHtml(p.name)} (${escapeHtml(p.code)})</option>`)).join('');
+  const depotOpts = REAL_DEPOTS.map(d => `<option value="${d}">${d}</option>`).join('');
+  document.getElementById('planTargetDepot').innerHTML = depotOpts;
+  document.getElementById('productRuleDepot').innerHTML = depotOpts;
+  document.getElementById('batchRuleDepot').innerHTML = depotOpts;
+  document.getElementById('transferTo').innerHTML = REAL_DEPOTS.map(d => `<option value="${d}">${d}</option>`).join('');
+  document.getElementById('transferFrom').innerHTML = ['DEPO1','DEPO2','DEPO3','PALET_BEKLEME','BEKLEYEN'].map(d => `<option value="${d}">${d}</option>`).join('');
+  document.getElementById('vehicleLineSource').innerHTML = SOURCE_DEPOTS.map(d => `<option value="${d}">${d}</option>`).join('');
+  if(currentPlanProduct) document.getElementById('planProduct').value = currentPlanProduct;
+  if(currentPlanDepot) document.getElementById('planTargetDepot').value = currentPlanDepot;
+  if(currentRuleProduct) document.getElementById('productRuleProduct').value = currentRuleProduct;
+  if(currentRuleDepot) document.getElementById('productRuleDepot').value = currentRuleDepot;
+  if(currentBatchRuleDepot) document.getElementById('batchRuleDepot').value = currentBatchRuleDepot;
+  if(currentTransferTo) document.getElementById('transferTo').value = currentTransferTo;
+  if(currentTransferFrom) document.getElementById('transferFrom').value = currentTransferFrom;
+  if(currentVehicleSource) document.getElementById('vehicleLineSource').value = currentVehicleSource;
+}
+
+function updateMachineChoices(){
+  const productCode = document.getElementById('planProduct').value;
+  const plan = getProduct(productCode);
+  const box = document.getElementById('machineCheckboxes');
+  if(!plan){
+    box.innerHTML = '<div class="empty">Önce ürün seç.</div>';
+    document.getElementById('rateSummary').textContent = 'Ürün seçilince makine hızları burada görünür.';
+    document.getElementById('machineHint').textContent = 'Ürüne göre yalnız uygun makineler açılır.';
+    return;
+  }
+  const selected = new Set((App.ui.editingPlanId ? (App.state.productionPlans.find(x => x.id === App.ui.editingPlanId)?.machines || []) : []).concat(Array.from(document.querySelectorAll('[data-machine-check]:checked')).map(x => x.value)));
+  box.innerHTML = plan.allowedMachines.map(machine => `<label class="check-item"><input type="checkbox" data-machine-check value="${machine}" ${selected.has(machine) ? 'checked' : ''}> <span>${machine}</span><span class="pill">${fmtHours(plan.machineRates?.[machine] || 0)} palet/saat</span></label>`).join('') || '<div class="empty">Bu ürün için tanımlı makine yok.</div>';
+  document.getElementById('rateSummary').innerHTML = plan.allowedMachines.map(machine => `${machine}: <strong>${fmtHours(plan.machineRates?.[machine] || 0)}</strong> palet/saat`).join(' · ');
+  document.getElementById('machineHint').textContent = `Ürün grubu: ${plan.group || '—'} · Kutu/palet: ${plan.boxesPerPallet || '—'}`;
+  const targetDepot = document.getElementById('planTargetDepot');
+  if(plan.targetDepots?.length && (!targetDepot.value || !plan.targetDepots.includes(targetDepot.value))) targetDepot.value = plan.targetDepots[0];
+  updateSuggestedBadge();
+}
+
+function getSelectedMachinesFromForm(){ return Array.from(document.querySelectorAll('[data-machine-check]:checked')).map(x => x.value); }
+function updateSuggestedBadge(){
+  const suggested = suggestedPallets(document.getElementById('planProduct').value, getSelectedMachinesFromForm(), document.getElementById('planStartAt').value, document.getElementById('planEndAt').value);
+  document.getElementById('suggestedPalletBadge').textContent = 'Öneri: ' + fmtInt(suggested) + ' palet';
+}
+
+function renderProduction(){
+  const diag = computeProductionDiagnostics();
+  const plans = diag.plans;
+  const totalPallets = plans.reduce((sum,p)=>sum+p.plannedPallets,0);
+  const totalHours = plans.reduce((sum,p)=>sum+p.durationHours,0);
+  const kpis = [
+    {label:'Plan satırı', value:fmtInt(plans.length), sub:'Toplam kayıt'},
+    {label:'Planlanan palet', value:fmtInt(totalPallets), sub:'Production girişlerinden'},
+    {label:'Toplam plan saati', value:fmtHours(totalHours), sub:'Tüm planların süre toplamı'},
+    {label:'Uyarı sayısı', value:fmtInt(diag.warnings.length), sub:'Makine ve zaman çatışmaları'}
+  ];
+  document.getElementById('productionKpis').innerHTML = kpis.map(k => `<div class="kpi"><div class="muted">${k.label}</div><div class="v">${k.value}</div><div class="s">${k.sub}</div></div>`).join('');
+  document.getElementById('productionWarnings').innerHTML = diag.warnings.length ? diag.warnings.slice(0,40).map(w => `<div class="note ${w.level === 'danger' ? 'danger' : 'warn'}">${escapeHtml(w.message)}</div>`).join('') : '<div class="note good">Üretim tarafında kritik çakışma görünmüyor.</div>';
+  document.getElementById('machineLoadCards').innerHTML = MACHINE_CATALOG.map(m => {
+    const used = diag.machineUsage[m.name] || 0;
+    const related = plans.filter(p => p.machines.includes(m.name)).length;
+    return `<div class="depot-card"><div class="card-head" style="margin-bottom:8px;"><div><h4>${m.name}</h4><div class="helper">Baz hız: ${fmtHours(m.ratePerHour)} palet/saat</div></div><span class="badge ${used ? 'good' : ''}">${fmtHours(used)} saat</span></div><div class="helper">Plan sayısı: ${fmtInt(related)} · Grup: ${escapeHtml(m.productGroup || '—')}</div></div>`;
+  }).join('');
+  document.getElementById('machineDetailsCards').innerHTML = MACHINE_CATALOG.map(m => {
+    const products = PRODUCT_CATALOG.filter(p => p.allowedMachines.includes(m.name));
+    return `<div class="card flat"><div class="card-head"><div><h3>${m.name}</h3><div class="helper">Desteklenen grup: ${escapeHtml(m.productGroup || '—')}</div></div><span class="badge ${m.enabled ? 'good' : 'danger'}">${m.enabled ? 'aktif' : 'kapalı'}</span></div><div class="helper">Varsayılan hız: ${fmtHours(m.ratePerHour)} palet/saat</div><div class="helper" style="margin-top:8px;">Uygun ürün sayısı: ${fmtInt(products.length)}</div><div class="status-row" style="margin-top:10px;">${products.slice(0,12).map(p => `<span class="pill">${escapeHtml(p.code)}</span>`).join('') || '<span class="pill">Yok</span>'}</div></div>`;
+  }).join('');
+  document.getElementById('productMachineList').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Ürün</th><th>Kod</th><th>Grup</th><th>Makine uygunluğu</th><th>Hızlar</th><th>Kutu/palet</th></tr></thead><tbody>' + PRODUCT_CATALOG.map(p => `<tr><td>${escapeHtml(p.name)}</td><td class="mono">${escapeHtml(p.code)}</td><td>${escapeHtml(p.group || '—')}</td><td>${p.allowedMachines.map(m => `<span class="pill">${m}</span>`).join(' ')}</td><td>${Object.entries(p.machineRates || {}).map(([k,v]) => `${k}: ${fmtHours(v)}`).join(' · ')}</td><td class="right">${fmtInt(p.boxesPerPallet || 0)}</td></tr>`).join('') + '</tbody></table></div>';
+  document.getElementById('matrixTable').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Ürün</th>' + MACHINE_CATALOG.map(m => `<th class="center">${m.name}</th>`).join('') + '<th>Hedef depolar</th></tr></thead><tbody>' + PRODUCT_CATALOG.map(p => `<tr><td>${escapeHtml(p.name)}<div class="helper mono">${escapeHtml(p.code)}</div></td>` + MACHINE_CATALOG.map(m => `<td class="center">${p.allowedMachines.includes(m.name) ? '<span class="badge good">' + fmtHours(p.machineRates?.[m.name] || 0) + '</span>' : '<span class="muted">—</span>'}</td>`).join('') + `<td>${(p.targetDepots || []).map(d=>`<span class="pill">${d}</span>`).join(' ')}</td></tr>`).join('') + '</tbody></table></div>';
+  if(plans.length){
+    document.getElementById('productionPlansTable').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Parti</th><th>Ürün</th><th>Başlangıç</th><th>Bitiş</th><th>Makineler</th><th>Hedef depo</th><th class="right">Plan palet</th><th class="right">Öneri</th><th>Not</th><th></th></tr></thead><tbody>' + plans.map(p => `<tr><td class="mono">${escapeHtml(p.batchNo)}</td><td>${escapeHtml(p.productName)}<div class="helper mono">${escapeHtml(p.productCode)}</div></td><td>${fmtDateTime(p.startAt)}</td><td>${fmtDateTime(p.endAt)}</td><td>${p.machines.map(m => `<span class="pill">${m}</span>`).join(' ')}</td><td>${escapeHtml(p.targetDepot)}</td><td class="right"><strong>${fmtInt(p.plannedPallets)}</strong></td><td class="right">${fmtInt(p.suggestedPallets)}</td><td>${escapeHtml(p.note || '—')}</td><td class="right"><div class="actions"><button class="btn ghost" data-edit-plan="${p.id}">Düzenle</button><button class="btn danger" data-delete-plan="${p.id}">Sil</button></div></td></tr>`).join('') + '</tbody></table></div>';
+  } else {
+    document.getElementById('productionPlansTable').innerHTML = '<div class="empty">Henüz üretim planı yok.</div>';
+  }
+}
+
+function renderWarehouse(){
+  const snapshotAt = document.getElementById('snapshotAt').value || App.state.ui.snapshotAt || toLocalInputValue(new Date());
+  App.state.ui.snapshotAt = snapshotAt;
+  const cfg = planningConfig();
+  document.getElementById('workerShiftStart').value = cfg.workerShiftStart;
+  document.getElementById('workerShiftEnd').value = cfg.workerShiftEnd;
+  document.getElementById('safetyBufferMin').value = String(cfg.safetyBufferMin);
+  document.getElementById('reservePallets').value = String(cfg.reservePallets);
+  document.getElementById('warehouseBatchFilter').value = App.state.ui.warehouseBatchFilter || '';
+  for(const depot of REAL_DEPOTS) document.getElementById('cap'+depot).value = String(App.state.config.capacities[depot] ?? DEFAULT_LAYOUT[depot].capacity);
+  const sim = computeWarehouseSnapshot(snapshotAt);
+  const recommendations = buildTransferRecommendations(sim, snapshotAt);
+  App.ui.transferRecommendations = recommendations;
+  if(syncFillCheckpoints(recommendations)) saveState();
+
+  const checkpointStatuses = (Array.isArray(App.state.ui.fillCheckpoints) ? App.state.ui.fillCheckpoints : [])
+    .sort((a,b) => new Date(a.fillAt) - new Date(b.fillAt))
+    .map(evaluateFillCheckpoint);
+  const selectedCheckpoint = resolveSelectedCheckpoint(checkpointStatuses, snapshotAt);
+
+  const currentUtil = REAL_DEPOTS.reduce((sum,d)=>sum+(parseNum(sim.depotTotals[d])/Math.max(1,parseNum(sim.capacities[d]))),0) / REAL_DEPOTS.length;
+  const earliestRec = recommendations[0] || null;
+  const cards = [
+    {label:'Snapshot', value:fmtDateTime(sim.at), sub:sim.hasFuturePlan ? 'İleri plan var' : 'İleri olay yok'},
+    {label:'Depo kullanım ort.', value:`%${fmtInt(currentUtil*100)}`, sub:`DEPO1 ${fmtInt(sim.depotTotals.DEPO1)} · DEPO2 ${fmtInt(sim.depotTotals.DEPO2)} · DEPO3 ${fmtInt(sim.depotTotals.DEPO3)}`},
+    {label:'Bekleyen / taşan', value:fmtInt(sim.waiting), sub:sim.waiting ? 'BEKLEYEN alanında takip gerektirir' : 'Taşan palet görünmüyor'},
+    {label:'Sonraki dolma riski', value:earliestRec ? fmtDateTime(earliestRec.fillAt) : 'yok', sub:earliestRec ? `${earliestRec.depot} · en geç ${fmtDateTime(earliestRec.actionAt)}` : REAL_DEPOTS.map(d => sim.nextFill[d] ? `${d}: ${fmtDateTime(sim.nextFill[d])}` : `${d}: yok`).join(' · ')}
+  ];
+  document.getElementById('warehouseKpis').innerHTML = cards.map(k => `<div class="kpi"><div class="muted">${k.label}</div><div class="v" style="font-size:${k.value.length>14?'19px':'26px'}">${escapeHtml(k.value)}</div><div class="s">${escapeHtml(k.sub)}</div></div>`).join('');
+  document.getElementById('ruleSummaryBadges').innerHTML = [
+    `<span class="badge">Ürün kuralı ${fmtInt(Object.keys(App.state.productDepotRules || {}).length)}</span>`,
+    `<span class="badge">Batch kuralı ${fmtInt(Object.keys(App.state.batchDepotRules || {}).length)}</span>`,
+    `<span class="badge ${recommendations.some(r => r.overdue) ? 'danger' : recommendations.length ? 'warn' : 'good'}">${recommendations.some(r => r.overdue) ? 'Gecikmiş aksiyon var' : recommendations.length ? 'Planlanacak aktarma var' : 'Yakın dolma riski yok'}</span>`
+  ].join('');
+
+  document.getElementById('depotCards').innerHTML = REAL_DEPOTS.map(d => {
+    const used = parseNum(sim.depotTotals[d]);
+    const cap = parseNum(sim.capacities[d]);
+    const pct = cap ? Math.min(100, (100*used/cap)) : 0;
+    const rec = recommendations.find(x => x.depot === d);
+    const fillBadge = used >= cap ? `<span class="badge danger">Şu an dolu</span>` : rec ? `<span class="badge ${rec.overdue ? 'danger' : 'warn'}">${fmtDateTime(rec.fillAt)} doluyor</span>` : sim.nextFill[d] ? `<span class="badge warn">${fmtDateTime(sim.nextFill[d])} doluyor</span>` : `<span class="badge good">Boşluk var</span>`;
+    const helperText = rec ? `En geç aksiyon: ${fmtDateTime(rec.actionAt)} · Öneri: ${fmtInt(rec.recommendedQty)} palet` : `Boş yer: ${fmtInt(Math.max(0, cap-used))}`;
+    const topRows = sim.batchRows
+      .map(row => ({ batchNo: row.batchNo, qty: parseNum(row.depots?.[d] || 0) }))
+      .filter(row => row.qty > 0)
+      .sort((a,b) => b.qty - a.qty || String(a.batchNo).localeCompare(String(b.batchNo), 'tr'))
+      .slice(0,3);
+    const topText = topRows.length ? topRows.map(row => `${row.batchNo} (${fmtInt(row.qty)})`).join(' · ') : 'Palet yok';
+    return `<div class="depot-card"><div class="card-head" style="margin-bottom:6px;"><div><h3>${d}</h3><div class="helper">${fmtInt(used)} / ${fmtInt(cap)} palet</div></div>${fillBadge}</div><div class="depot-progress"><span style="width:${pct}%;"></span></div><div class="helper" style="margin-top:8px;">${escapeHtml(helperText)}</div><div class="helper" style="margin-top:8px;"><strong>Parti dağılımı:</strong> ${escapeHtml(topText)}</div></div>`;
+  }).join('');
+
+  renderQuickFillButtons(checkpointStatuses, snapshotAt);
+  renderFillMomentDetail(selectedCheckpoint);
+
+  if(recommendations.length){
+    document.getElementById('transferPlanningTable').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Depo</th><th>Tahmini dolma</th><th>Tetik parti</th><th>Mevcut durum</th><th>Hedef depo</th><th>Geçemeyen</th><th>En geç aksiyon</th><th>Mesai yorumu</th><th></th><th></th></tr></thead><tbody>' + recommendations.map((rec, idx) => {
+      const checkpoint = checkpointStatuses.find(item => checkpointKey(item.depot, item.fillAt) === checkpointKey(rec.depot, rec.fillAt));
+      const jumpClass = checkpoint?.isFilled ? 'danger' : 'good';
+      return `<tr><td><strong>${escapeHtml(rec.depot)}</strong></td><td>${fmtDateTime(rec.fillAt)}<div class="helper">${escapeHtml(fmtRelativeMinutes(rec.minutesToFill))} sonra</div></td><td class="mono">${escapeHtml(rec.batchNo || '—')}</td><td>${fmtInt(rec.usedNow)} / ${fmtInt(rec.cap)}</td><td>${escapeHtml(rec.targetDepot)}</td><td class="right">${fmtInt(rec.shortage)} palet</td><td>${fmtDateTime(rec.actionAt)}<div class="helper ${rec.overdue ? 'danger-text' : ''}">${rec.overdue ? 'Gecikmiş aksiyon' : escapeHtml(fmtRelativeMinutes(rec.minutesToAction)) + ' sonra'}</div></td><td>${escapeHtml(rec.shiftNote)}</td><td class="right"><button class="btn ${jumpClass}" data-open-fill-key="${escapeHtml(checkpointKey(rec.depot, rec.fillAt))}">Saati aç</button></td><td class="right"><button class="btn soft" data-apply-recommendation="${idx}">Forma yaz</button></td></tr>`;
+    }).join('') + '</tbody></table></div>';
+  } else {
+    document.getElementById('transferPlanningTable').innerHTML = '<div class="empty">Seçili snapshot sonrası görünen bir dolma riski yok. Production ve transfer kayıtları arttıkça burada otomatik öneri oluşur.</div>';
+  }
+
+  const filter = (App.state.ui.warehouseBatchFilter || '').trim().toLowerCase();
+  const rows = sim.batchRows.filter(r => !filter || String(r.batchNo).toLowerCase().includes(filter) || String(r.productName).toLowerCase().includes(filter) || String(r.productCode).toLowerCase().includes(filter));
+  if(rows.length){
+    document.getElementById('batchSummaryTable').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Parti</th><th>Ürün</th><th class="right">Üretilen</th><th class="right">DEPO3</th><th class="right">DEPO2</th><th class="right">DEPO1</th><th class="right">PALET_BEKLEME</th><th class="right">BEKLEYEN</th><th class="right">Sevk</th></tr></thead><tbody>' + rows.map(r => `<tr><td class="mono">${escapeHtml(r.batchNo)}</td><td>${escapeHtml(r.productName || r.productCode || '—')}<div class="helper mono">${escapeHtml(r.productCode || '')}</div></td><td class="right">${fmtInt(r.totalProduced)}</td><td class="right">${fmtInt(r.depots.DEPO3)}</td><td class="right">${fmtInt(r.depots.DEPO2)}</td><td class="right">${fmtInt(r.depots.DEPO1)}</td><td class="right">${fmtInt(r.depots.PALET_BEKLEME)}</td><td class="right ${parseNum(r.depots.BEKLEYEN) ? 'danger-text' : ''}">${fmtInt(r.depots.BEKLEYEN)}</td><td class="right">${fmtInt(r.totalShipped)}</td></tr>`).join('') + '</tbody></table></div>';
+  } else {
+    document.getElementById('batchSummaryTable').innerHTML = '<div class="empty">Filtreye uygun parti yok.</div>';
+  }
+
+  if((App.state.manualTransfers || []).length){
+    document.getElementById('transferTable').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Zaman</th><th>Parti</th><th class="right">Adet</th><th>Kaynak</th><th>Hedef</th><th>Not</th><th></th></tr></thead><tbody>' + App.state.manualTransfers.sort((a,b)=>new Date(a.at)-new Date(b.at)).map(tr => `<tr><td>${fmtDateTime(tr.at)}</td><td class="mono">${escapeHtml(tr.batchNo)}</td><td class="right">${fmtInt(tr.qty)}</td><td>${escapeHtml(tr.fromDepot)}</td><td>${escapeHtml(tr.toDepot)}</td><td>${escapeHtml(tr.note || '—')}</td><td class="right"><button class="btn danger" data-delete-transfer="${tr.id}">Sil</button></td></tr>`).join('') + '</tbody></table></div>';
+  } else {
+    document.getElementById('transferTable').innerHTML = '<div class="empty">Manuel transfer kaydı yok.</div>';
+  }
+
+  const warningList = sim.warnings.concat(sim.futureWarnings.slice(0,60));
+  document.getElementById('warningLog').innerHTML = warningList.length ? warningList.slice().reverse().map(item => `<div class="log-item"><span class="badge ${item.level==='danger'?'danger':item.level==='warn'?'warn':'good'}">${item.level.toUpperCase()}</span><div style="margin-top:8px;">${escapeHtml(item.message)}</div></div>`).join('') : '<div class="empty">Uyarı yok.</div>';
+  document.getElementById('eventLog').innerHTML = sim.eventLog.length ? sim.eventLog.slice().reverse().slice(0,100).map(item => `<div class="log-item"><span class="badge">${escapeHtml(item.type.toUpperCase())}</span><div style="margin-top:8px;">${escapeHtml(item.text)}</div><div class="helper" style="margin-top:8px;">${fmtDateTime(item.at)} · D1=${fmtInt(item.totals.DEPO1)} · D2=${fmtInt(item.totals.DEPO2)} · D3=${fmtInt(item.totals.DEPO3)} · PB=${fmtInt(item.totals.PALET_BEKLEME)}</div></div>`).join('') : '<div class="empty">Olay kaydı yok.</div>';
+
+  renderKroki(sim.batchRows);
+}
+
+function renderKroki(batchRows){
+  const batchesByDepot = { DEPO1:[], DEPO2:[], DEPO3:[], PALET_BEKLEME:[] };
+  for(const row of batchRows){
+    for(const depot of REAL_DEPOTS){
+      const qty = Math.round(parseNum(row.depots[depot]));
+      for(let i=0;i<qty;i++) batchesByDepot[depot].push({ batchNo:row.batchNo, productName:row.productName, productCode:row.productCode });
+    }
+  }
+  const boxes = [];
+  const legendKeys = new Set();
+  const allSlots = REAL_DEPOTS.flatMap(depot => (DEFAULT_LAYOUT[depot]?.slots || []).map(slot => Object.assign({ depot }, slot)));
+  const minX = Math.max(0, Math.min(...allSlots.map(s => s.x)) - 90);
+  const minY = Math.max(0, Math.min(...allSlots.map(s => s.y)) - 110);
+  const maxX = Math.max(...allSlots.map(s => s.x + s.w)) + 120;
+  const maxY = Math.max(...allSlots.map(s => s.y + s.h)) + 140;
+  for(const depot of REAL_DEPOTS){
+    const depotLayout = DEFAULT_LAYOUT[depot];
+    boxes.push(`<g><text class="depot-label" x="${depotLayout.slots[0]?.x || 20}" y="${(depotLayout.slots[0]?.y || 20)-24}">${depot}</text></g>`);
+    depotLayout.slots.forEach((slot, idx) => {
+      const item = batchesByDepot[depot][idx];
+      const fill = item ? colorFromText(item.batchNo) : '#eef3f9';
+      const stroke = item ? '#7a8aa4' : '#d0dae7';
+      const title = item ? `${item.batchNo} | ${item.productName || item.productCode || ''}` : `${depot} boş slot`;
+      if(item) legendKeys.add(item.batchNo + '||' + (item.productName || item.productCode || ''));
+      boxes.push(`<g><title>${escapeHtml(title)}</title><rect x="${slot.x}" y="${slot.y}" width="${slot.w}" height="${slot.h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2.4"></rect><text class="slot-id-label" x="${slot.x+8}" y="${slot.y+18}">${escapeHtml(slot.id)}</text>${item ? `<text class="slot-batch-label" x="${slot.x+8}" y="${slot.y+39}">${escapeHtml(item.batchNo)}</text>` : ''}</g>`);
+    });
+  }
+  const zoom = Math.max(0.6, Math.min(2.2, parseNum(App.state?.ui?.krokiZoom || 1.15) || 1.15));
+  App.state.ui.krokiZoom = zoom;
+  document.getElementById('krokiMetaBadge').textContent = `Gösterilen palet ${fmtInt(REAL_DEPOTS.reduce((sum,depot)=>sum+batchesByDepot[depot].length,0))} · Yakınlaşma %${Math.round(zoom*100)}`;
+  document.getElementById('krokiSvg').innerHTML = `<svg viewBox="${minX} ${minY} ${Math.max(1000, maxX-minX)} ${Math.max(1000, maxY-minY)}" aria-label="Depo kroki" style="width:${Math.round(zoom*100)}%;min-width:${Math.round(1180*zoom)}px;">${boxes.join('')}</svg>`;
+  const legendItems = Array.from(legendKeys).slice(0,40).map(key => {
+    const [batchNo, name] = key.split('||');
+    return `<div class="legend-item"><span class="legend-swatch" style="background:${colorFromText(batchNo)}"></span><span class="mono">${escapeHtml(batchNo)}</span><span class="muted">${escapeHtml(name)}</span></div>`;
+  });
+  document.getElementById('krokiLegend').innerHTML = legendItems.join('') || '<div class="helper">Seçili anda krokide gösterilecek palet yok.</div>';
+}
+
+function renderLogistic(){
+  const vehicles = deepClone(App.state.vehicles || []).sort((a,b)=>new Date(a.plannedAt)-new Date(b.plannedAt));
+  const plannedCount = vehicles.filter(v => v.status !== 'shipped').length;
+  const shippedCount = vehicles.filter(v => v.status === 'shipped').length;
+  const totalPallet = vehicles.reduce((sum,v)=>sum+(v.lines||[]).reduce((s,l)=>s+parseNum(l.qty),0),0);
+  document.getElementById('logisticKpis').innerHTML = [
+    {label:'Planlı araç', value:fmtInt(plannedCount), sub:'Henüz sevk edilmedi'},
+    {label:'Sevk olan araç', value:fmtInt(shippedCount), sub:'Warehouse stoktan düşer'},
+    {label:'Toplam sevk paleti', value:fmtInt(totalPallet), sub:'Tüm araç satırları toplamı'},
+    {label:'Taslak satır', value:fmtInt(App.ui.vehicleDraftLines.length), sub:'Kaydedilmemiş araç yükü'}
+  ].map(k => `<div class="kpi"><div class="muted">${k.label}</div><div class="v">${k.value}</div><div class="s">${k.sub}</div></div>`).join('');
+  document.getElementById('vehicleDraftBadge').textContent = 'Taslak ' + fmtInt(App.ui.vehicleDraftLines.length) + ' satır';
+  if(App.ui.vehicleDraftLines.length){
+    document.getElementById('vehicleDraftTable').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Parti</th><th class="right">Adet</th><th>Kaynak</th><th></th></tr></thead><tbody>' + App.ui.vehicleDraftLines.map(line => `<tr><td class="mono">${escapeHtml(line.batchNo)}</td><td class="right">${fmtInt(line.qty)}</td><td>${escapeHtml(line.sourceDepot)}</td><td class="right"><button class="btn danger" data-draft-line-delete="${line.id}">Sil</button></td></tr>`).join('') + '</tbody></table></div>';
+  } else {
+    document.getElementById('vehicleDraftTable').innerHTML = '<div class="empty">Araç taslağı boş.</div>';
+  }
+  if(vehicles.length){
+    document.getElementById('vehicleList').innerHTML = '<div class="list">' + vehicles.map(v => {
+      const total = (v.lines||[]).reduce((s,l)=>s+parseNum(l.qty),0);
+      const actualInputId = 'ship-at-' + v.id;
+      return `<div class="vehicle-card"><div class="vehicle-head"><div><h3>${escapeHtml(v.vehiclePlate || 'Adsız araç')}</h3><div class="helper">Planlanan: ${fmtDateTime(v.plannedAt)} · Toplam ${fmtInt(total)} palet</div><div class="helper">${escapeHtml(v.note || '—')}</div></div><div class="status-row"><span class="badge ${v.status==='shipped' ? 'good' : 'warn'}">${v.status==='shipped' ? 'sevk oldu' : 'planlandı'}</span>${v.status==='shipped' ? `<span class="badge good">${fmtDateTime(v.shippedAt || v.plannedAt)}</span>` : ''}</div></div><div class="table-wrap" style="margin-top:12px;"><table><thead><tr><th>Parti</th><th class="right">Adet</th><th>Kaynak</th></tr></thead><tbody>${(v.lines || []).map(line => `<tr><td class="mono">${escapeHtml(line.batchNo)}</td><td class="right">${fmtInt(line.qty)}</td><td>${escapeHtml(line.sourceDepot || 'AUTO')}</td></tr>`).join('')}</tbody></table></div><div class="actions" style="margin-top:12px;">${v.status !== 'shipped' ? `<input id="${actualInputId}" type="datetime-local" value="${escapeHtml((v.shippedAt || v.plannedAt || '').slice(0,16))}" style="max-width:220px;"><button class="btn primary" data-ship-vehicle="${v.id}">Sevk oldu</button>` : ''}<button class="btn danger" data-delete-vehicle="${v.id}">Sil</button></div></div>`;
+    }).join('') + '</div>';
+  } else {
+    document.getElementById('vehicleList').innerHTML = '<div class="empty">Henüz araç planı yok.</div>';
+  }
+}
+
+function renderAll(){
+  renderTabs();
+  renderSelectOptions();
+  if(!document.getElementById('snapshotAt').value) document.getElementById('snapshotAt').value = App.state.ui.snapshotAt || toLocalInputValue(new Date());
+  document.getElementById('warehouseBatchFilter').value = App.state.ui.warehouseBatchFilter || '';
+  for(const depot of REAL_DEPOTS){ const el = document.getElementById('cap'+depot); if(el) el.value = App.state.config.capacities[depot]; }
+  renderProduction();
+  renderWarehouse();
+  renderLogistic();
+  const mode = App.ui.editingPlanId ? 'Düzenleme' : 'Yeni kayıt';
+  document.getElementById('productionFormMode').textContent = mode;
+  document.getElementById('cancelEditPlanBtn').hidden = !App.ui.editingPlanId;
+}
+
+function clearPlanForm(){
+  App.ui.editingPlanId = null;
+  document.getElementById('planBatchNo').value = '';
+  document.getElementById('planProduct').value = '';
+  document.getElementById('planTargetDepot').value = 'DEPO3';
+  document.getElementById('planStartAt').value = App.state.ui.snapshotAt || toLocalInputValue(new Date());
+  document.getElementById('planEndAt').value = '';
+  document.getElementById('planPalletQty').value = '';
+  document.getElementById('planNote').value = '';
+  updateMachineChoices();
+  renderAll();
+}
+
+function fillPlanForm(planId){
+  const plan = App.state.productionPlans.find(x => x.id === planId);
+  if(!plan) return;
+  App.ui.editingPlanId = planId;
+  document.getElementById('planBatchNo').value = plan.batchNo || '';
+  document.getElementById('planProduct').value = plan.productCode || '';
+  document.getElementById('planTargetDepot').value = plan.targetDepot || 'DEPO3';
+  document.getElementById('planStartAt').value = (plan.startAt || '').slice(0,16);
+  document.getElementById('planEndAt').value = (plan.endAt || '').slice(0,16);
+  document.getElementById('planPalletQty').value = plan.plannedPallets ?? '';
+  document.getElementById('planNote').value = plan.note || '';
+  updateMachineChoices();
+  document.querySelectorAll('[data-machine-check]').forEach(cb => { cb.checked = (plan.machines || []).includes(cb.value); });
+  updateSuggestedBadge();
+  renderAll();
+}
+
+function savePlanFromForm(){
+  const batchNo = document.getElementById('planBatchNo').value.trim();
+  const productCode = document.getElementById('planProduct').value;
+  const product = getProduct(productCode);
+  const startAt = document.getElementById('planStartAt').value;
+  const endAt = document.getElementById('planEndAt').value;
+  const machines = getSelectedMachinesFromForm();
+  const targetDepot = document.getElementById('planTargetDepot').value;
+  const enteredPallets = document.getElementById('planPalletQty').value;
+  const plannedPallets = enteredPallets ? Math.max(0, Math.round(parseNum(enteredPallets))) : suggestedPallets(productCode,machines,startAt,endAt);
+  if(!batchNo || !productCode || !startAt || !endAt || !machines.length){ alert('Parti, ürün, başlangıç, bitiş ve makine seçimi zorunlu.'); return; }
+  if(durationHours(startAt,endAt) <= 0){ alert('Bitiş zamanı başlangıçtan büyük olmalı.'); return; }
+  if(machines.some(m => !productSupportsMachine(productCode,m))){ alert('Seçtiğin ürün bazı seçili makinelerde çalışmıyor.'); return; }
+  const rec = { id: App.ui.editingPlanId || uid('PLAN'), batchNo, productCode, productName: product?.name || productCode, startAt, endAt, machines, targetDepot, note: document.getElementById('planNote').value.trim(), plannedPallets };
+  if(App.ui.editingPlanId){
+    App.state.productionPlans = App.state.productionPlans.map(x => x.id === App.ui.editingPlanId ? rec : x);
+  } else {
+    App.state.productionPlans.push(rec);
+  }
+  App.state.ui.snapshotAt = App.state.ui.snapshotAt || endAt;
+  saveState();
+  clearPlanForm();
+}
+
+function saveTransfer(){
+  const at = document.getElementById('transferAt').value;
+  const batchNo = document.getElementById('transferBatchNo').value.trim();
+  const qty = Math.max(0, Math.round(parseNum(document.getElementById('transferQty').value)));
+  const fromDepot = document.getElementById('transferFrom').value;
+  const toDepot = document.getElementById('transferTo').value;
+  const note = document.getElementById('transferNote').value.trim();
+  if(!at || !batchNo || !qty || !fromDepot || !toDepot){ alert('Transfer için tarih, parti, adet ve depo alanlarını doldur.'); return; }
+  App.state.manualTransfers.push({ id: uid('TR'), at, batchNo, qty, fromDepot, toDepot, note });
+  saveState();
+  document.getElementById('transferQty').value = '1';
+  document.getElementById('transferBatchNo').value = '';
+  document.getElementById('transferNote').value = '';
+  renderAll();
+}
+
+function savePlanningConfig(){
+  App.state.config.transferPlanning = {
+    workerShiftStart: document.getElementById('workerShiftStart').value || '08:00',
+    workerShiftEnd: document.getElementById('workerShiftEnd').value || '17:00',
+    safetyBufferMin: Math.max(0, Math.round(parseNum(document.getElementById('safetyBufferMin').value))),
+    reservePallets: Math.max(0, Math.round(parseNum(document.getElementById('reservePallets').value)))
+  };
+  saveState();
+  renderWarehouse();
+}
+
+
+function applyTransferRecommendation(index){
+  const rec = (App.ui.transferRecommendations || [])[index];
+  if(!rec) return;
+  const cp = (App.state.ui.fillCheckpoints || []).find(item => checkpointKey(item.depot, item.fillAt) === checkpointKey(rec.depot, rec.fillAt));
+  if(cp) App.state.ui.selectedFillCheckpointId = cp.id;
+  document.getElementById('transferAt').value = toLocalInputValue(rec.actionAt || rec.fillAt || new Date());
+  document.getElementById('transferBatchNo').value = rec.batchNo || '';
+  document.getElementById('transferQty').value = String(Math.max(1, Math.round(parseNum(rec.recommendedQty || 1))));
+  document.getElementById('transferFrom').value = rec.depot || 'DEPO3';
+  document.getElementById('transferTo').value = rec.targetDepot || recommendationTargetDepot(rec.depot || 'DEPO3');
+  document.getElementById('transferNote').value = `Dolma riski önleme · ${rec.reason || rec.depot}`;
+  App.ui.tab = 'warehouse';
+  saveState();
+  renderWarehouse();
+}
+
+function openFillCheckpointById(checkpointId){
+  const checkpoint = (App.state.ui.fillCheckpoints || []).find(item => item.id === checkpointId);
+  if(!checkpoint) return;
+  App.state.ui.selectedFillCheckpointId = checkpoint.id;
+  App.state.ui.snapshotAt = checkpoint.fillAt;
+  document.getElementById('snapshotAt').value = checkpoint.fillAt;
+  saveState();
+  renderWarehouse();
+}
+
+function openFillCheckpointByKey(key){
+  const checkpoint = (App.state.ui.fillCheckpoints || []).find(item => (item.key || checkpointKey(item.depot, item.fillAt)) === key);
+  if(checkpoint) openFillCheckpointById(checkpoint.id);
+}
+
+function saveVehicle(){
+  const vehiclePlate = document.getElementById('vehiclePlate').value.trim();
+  const plannedAt = document.getElementById('vehiclePlannedAt').value;
+  const note = document.getElementById('vehicleNote').value.trim();
+  if(!plannedAt || !App.ui.vehicleDraftLines.length){ alert('Araç çıkış zamanı ve en az bir sevkiyat satırı gerekli.'); return; }
+  App.state.vehicles.push({ id: uid('VEH'), vehiclePlate, plannedAt, shippedAt:'', status:'planned', note, lines: deepClone(App.ui.vehicleDraftLines) });
+  App.ui.vehicleDraftLines = [];
+  document.getElementById('vehiclePlate').value = '';
+  document.getElementById('vehicleNote').value = '';
+  saveState();
+  renderAll();
+}
+
+function addVehicleDraftLine(){
+  const batchNo = document.getElementById('vehicleLineBatchNo').value.trim();
+  const qty = Math.max(0, Math.round(parseNum(document.getElementById('vehicleLineQty').value)));
+  const sourceDepot = document.getElementById('vehicleLineSource').value;
+  if(!batchNo || !qty){ alert('Araç satırı için parti ve adet gir.'); return; }
+  App.ui.vehicleDraftLines.push({ id: uid('LINE'), batchNo, qty, sourceDepot });
+  document.getElementById('vehicleLineBatchNo').value = '';
+  document.getElementById('vehicleLineQty').value = '1';
+  renderLogistic();
+}
+
+function shipVehicle(vehicleId){
+  const input = document.getElementById('ship-at-' + vehicleId);
+  const shippedAt = input?.value || '';
+  App.state.vehicles = App.state.vehicles.map(v => v.id === vehicleId ? Object.assign({}, v, { status:'shipped', shippedAt: shippedAt || v.plannedAt }) : v);
+  saveState();
+  renderAll();
+}
+
+function exportJson(){
+  const blob = new Blob([JSON.stringify(App.state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'production_warehouse_logistic_backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importJson(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      App.state = parsed;
+      saveState();
+      renderAll();
+      alert('Yedek yüklendi.');
+    } catch(err){ alert('JSON okunamadı.'); }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function bindEvents(){
+  document.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-tab]');
+    if(tab){ App.ui.tab = tab.dataset.tab; renderTabs(); return; }
+    const subtab = e.target.closest('[data-subpanel]');
+    if(subtab){ App.ui.subtabs[subtab.dataset.subtab] = subtab.dataset.subpanel; renderTabs(); return; }
+    if(e.target.id === 'fillSuggestedBtn'){ document.getElementById('planPalletQty').value = suggestedPallets(document.getElementById('planProduct').value, getSelectedMachinesFromForm(), document.getElementById('planStartAt').value, document.getElementById('planEndAt').value); return; }
+    if(e.target.id === 'savePlanBtn'){ savePlanFromForm(); return; }
+    if(e.target.id === 'cancelEditPlanBtn'){ clearPlanForm(); return; }
+    if(e.target.matches('[data-edit-plan]')){ fillPlanForm(e.target.dataset.editPlan); return; }
+    if(e.target.matches('[data-delete-plan]')){ App.state.productionPlans = App.state.productionPlans.filter(x => x.id !== e.target.dataset.deletePlan); saveState(); renderAll(); return; }
+    if(e.target.id === 'saveTransferBtn'){ saveTransfer(); return; }
+    if(e.target.id === 'savePlanningConfigBtn'){ savePlanningConfig(); return; }
+    if(e.target.matches('[data-apply-recommendation]')){ applyTransferRecommendation(Number(e.target.dataset.applyRecommendation)); return; }
+    if(e.target.matches('[data-fill-checkpoint]')){ openFillCheckpointById(e.target.dataset.fillCheckpoint); return; }
+    if(e.target.matches('[data-open-fill-key]')){ openFillCheckpointByKey(e.target.dataset.openFillKey); return; }
+    if(e.target.matches('[data-delete-transfer]')){ App.state.manualTransfers = App.state.manualTransfers.filter(x => x.id !== e.target.dataset.deleteTransfer); saveState(); renderAll(); return; }
+    if(e.target.id === 'addVehicleLineBtn'){ addVehicleDraftLine(); return; }
+    if(e.target.matches('[data-draft-line-delete]')){ App.ui.vehicleDraftLines = App.ui.vehicleDraftLines.filter(x => x.id !== e.target.dataset.draftLineDelete); renderLogistic(); return; }
+    if(e.target.id === 'saveVehicleBtn'){ saveVehicle(); return; }
+    if(e.target.id === 'clearVehicleDraftBtn'){ App.ui.vehicleDraftLines = []; renderLogistic(); return; }
+    if(e.target.matches('[data-ship-vehicle]')){ shipVehicle(e.target.dataset.shipVehicle); return; }
+    if(e.target.matches('[data-delete-vehicle]')){ App.state.vehicles = App.state.vehicles.filter(x => x.id !== e.target.dataset.deleteVehicle); saveState(); renderAll(); return; }
+    if(e.target.id === 'saveProductRuleBtn'){ const p=document.getElementById('productRuleProduct').value; const d=document.getElementById('productRuleDepot').value; if(!p||!d){alert('Ürün ve depo seç.'); return;} App.state.productDepotRules[p]=d; saveState(); renderAll(); return; }
+    if(e.target.id === 'saveBatchRuleBtn'){ const b=document.getElementById('batchRuleBatchNo').value.trim(); const d=document.getElementById('batchRuleDepot').value; if(!b||!d){alert('Parti ve depo seç.'); return;} App.state.batchDepotRules[b]=d; saveState(); renderAll(); return; }
+    if(e.target.id === 'saveCapBtn'){ for(const depot of REAL_DEPOTS){ App.state.config.capacities[depot] = Math.max(0, Math.round(parseNum(document.getElementById('cap'+depot).value))); } saveState(); renderAll(); return; }
+    if(e.target.id === 'krokiZoomInBtn'){ App.state.ui.krokiZoom = Math.min(2.2, parseNum(App.state.ui.krokiZoom || 1.15) + 0.15); saveState(); renderWarehouse(); return; }
+    if(e.target.id === 'krokiZoomOutBtn'){ App.state.ui.krokiZoom = Math.max(0.6, parseNum(App.state.ui.krokiZoom || 1.15) - 0.15); saveState(); renderWarehouse(); return; }
+    if(e.target.id === 'krokiResetBtn'){ App.state.ui.krokiZoom = 1; saveState(); renderWarehouse(); return; }
+    if(e.target.id === 'jumpNowBtn'){ document.getElementById('snapshotAt').value = toLocalInputValue(new Date()); renderWarehouse(); saveState(); return; }
+    if(e.target.id === 'jumpFirstProductionBtn'){ const first = normalizedPlans()[0]; if(first){ document.getElementById('snapshotAt').value = (first.startAt || '').slice(0,16); renderWarehouse(); saveState(); } return; }
+    if(e.target.id === 'exportBtn'){ exportJson(); return; }
+    if(e.target.id === 'demoBtn'){ App.state = makeDefaultState(); saveState(); initFormDefaults(); renderAll(); return; }
+    if(e.target.id === 'resetBtn'){ if(confirm('Tüm kayıtlar sıfırlansın mı?')){ localStorage.removeItem(STORAGE_KEY); App.state = makeDefaultState(); App.ui.vehicleDraftLines=[]; initFormDefaults(); renderAll(); } return; }
+  });
+  document.getElementById('importInput').addEventListener('change', (e) => { const file = e.target.files?.[0]; if(file) importJson(file); e.target.value=''; });
+  ['planProduct','planStartAt','planEndAt'].forEach(id => document.getElementById(id).addEventListener('input', () => { if(id==='planProduct') updateMachineChoices(); else updateSuggestedBadge(); }));
+  document.addEventListener('change', (e) => { if(e.target.matches('[data-machine-check]')) updateSuggestedBadge(); });
+  document.getElementById('snapshotAt').addEventListener('input', () => { App.state.ui.snapshotAt = document.getElementById('snapshotAt').value; saveState(); renderWarehouse(); });
+  document.getElementById('warehouseBatchFilter').addEventListener('input', () => { App.state.ui.warehouseBatchFilter = document.getElementById('warehouseBatchFilter').value; saveState(); renderWarehouse(); });
+}
+
+function initFormDefaults(){
+  renderSelectOptions();
+  const now = App.state?.ui?.snapshotAt || toLocalInputValue(new Date());
+  document.getElementById('planStartAt').value = now;
+  document.getElementById('vehiclePlannedAt').value = App.state?.ui?.vehicleDraftDefaults?.plannedAt || now;
+  document.getElementById('transferAt').value = now;
+  document.getElementById('snapshotAt').value = App.state?.ui?.snapshotAt || now;
+  const cfg = planningConfig();
+  document.getElementById('workerShiftStart').value = cfg.workerShiftStart;
+  document.getElementById('workerShiftEnd').value = cfg.workerShiftEnd;
+  document.getElementById('safetyBufferMin').value = String(cfg.safetyBufferMin);
+  document.getElementById('reservePallets').value = String(cfg.reservePallets);
+  updateMachineChoices();
+}
+
+function bootstrap(){
+  App.state = loadState();
+  bindEvents();
+  initFormDefaults();
+  clearPlanForm();
+  document.getElementById('vehiclePlannedAt').value = App.state?.ui?.vehicleDraftDefaults?.plannedAt || App.state.ui.snapshotAt || toLocalInputValue(new Date());
+  document.getElementById('transferAt').value = App.state.ui.snapshotAt || toLocalInputValue(new Date());
+  renderAll();
+}
+bootstrap();
+</script>
+</body>
+</html>
